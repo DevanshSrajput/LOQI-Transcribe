@@ -60,3 +60,31 @@ CREATE TABLE speakers (
   name          TEXT NOT NULL,          -- what the user sees
   UNIQUE (recording_id, label)
 );
+
+CREATE TABLE segments (
+  id             TEXT PRIMARY KEY,
+  recording_id   TEXT NOT NULL REFERENCES recordings(id) ON DELETE CASCADE,
+  speaker_id     TEXT NOT NULL REFERENCES speakers(id),
+  start_ms       INTEGER NOT NULL,
+  end_ms         INTEGER NOT NULL CHECK (end_ms >= start_ms),
+  text           TEXT NOT NULL,         -- mixed script, editable
+  text_roman     TEXT NOT NULL,         -- derived from text
+  original_text  TEXT NOT NULL,         -- model output, never changed
+  revision       INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_segments_order ON segments(recording_id, start_ms);
+
+CREATE TABLE words (
+  segment_id  TEXT NOT NULL REFERENCES segments(id) ON DELETE CASCADE,
+  position    INTEGER NOT NULL,
+  start_ms    INTEGER NOT NULL,
+  end_ms      INTEGER NOT NULL,
+  word        TEXT NOT NULL,
+  confidence  REAL,
+  PRIMARY KEY (segment_id, position)
+);
+```
+
+`words` holds the model output and is not rewritten on edit. It is there for line splitting later and for JSON export, which marks words as original.
+
+## Claiming a job
