@@ -32,3 +32,31 @@ CREATE TABLE recordings (
   max_speakers   INTEGER CHECK (max_speakers >= min_speakers),
   created_at     TEXT NOT NULL
 );
+
+CREATE TABLE jobs (
+  id            TEXT PRIMARY KEY,
+  recording_id  TEXT NOT NULL REFERENCES recordings(id) ON DELETE CASCADE,
+  status        TEXT NOT NULL DEFAULT 'queued'
+                CHECK (status IN ('queued','running','done','failed','cancelled')),
+  stage         TEXT CHECK (stage IN ('prepare','transcribe','diarize','merge')),
+  progress      REAL,
+  cancel_requested INTEGER NOT NULL DEFAULT 0,
+  attempts      INTEGER NOT NULL DEFAULT 0,
+  error         TEXT,
+  warning       TEXT,
+  asr_model     TEXT,
+  created_at    TEXT NOT NULL,
+  started_at    TEXT,
+  finished_at   TEXT
+);
+CREATE INDEX idx_jobs_queue ON jobs(status, created_at);
+CREATE UNIQUE INDEX idx_jobs_active ON jobs(recording_id)
+  WHERE status IN ('queued','running');
+
+CREATE TABLE speakers (
+  id            TEXT PRIMARY KEY,
+  recording_id  TEXT NOT NULL REFERENCES recordings(id) ON DELETE CASCADE,
+  label         TEXT NOT NULL,          -- SPEAKER_00 from the model
+  name          TEXT NOT NULL,          -- what the user sees
+  UNIQUE (recording_id, label)
+);
