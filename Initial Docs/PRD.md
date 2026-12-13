@@ -43,3 +43,18 @@ Measured on 30 minutes of my own audio that I correct by hand once. It should co
 | Line start times | 90% within 0.5 s of the hand-marked time |
 | Processing time for 1 hour of audio | 20 minutes or less on an RTX 3050, 6 GB |
 
+These are goals, not promises from any model. Revise them once after the first benchmark, then hold them.
+
+## Constraints
+
+Zero running cost. Audio never leaves the machine. Internet is needed once, to download models and accept the pyannote terms on Hugging Face.
+
+## Risks
+
+| Risk | What I do about it |
+|---|---|
+| English words come out in Devanagari | Benchmark several model setups and score script errors |
+| Overlapping speech gets one speaker only | Accepted for v1, fix by hand |
+| Noisy or phone-quality audio misses targets | Include one such clip in the test set and report it separately |
+| Speaker detection needs more than 6 GB | Test in week one, before building any UI |
+| Recording people without consent | Only upload audio whose speakers know it is recorded |
