@@ -28,3 +28,18 @@ Me, on my own machine. A small team may use it later over the same network, so t
 Merging speakers was not in our discussion. I added it because a model that splits one person into two would otherwise mean reassigning lines one by one.
 
 ## Out of scope
+
+Live captions, summaries, action items, search across recordings, voice identification (knowing that Speaker 1 is a particular person), splitting one line into two, translation, mobile app, cloud hosting, and user accounts. Line splitting is the first thing I would add if speaker changes often land mid-line.
+
+## What "good enough" means
+
+Measured on 30 minutes of my own audio that I correct by hand once. It should cover Hindi, English and Hinglish, with at least two speakers per clip.
+
+| Measure | Target |
+|---|---|
+| Word error rate, English | 10% or less |
+| Word error rate, Hindi and Hinglish | 20% or less |
+| Diarization error rate | 15% or less |
+| Line start times | 90% within 0.5 s of the hand-marked time |
+| Processing time for 1 hour of audio | 20 minutes or less on an RTX 3050, 6 GB |
+
