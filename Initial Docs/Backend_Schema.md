@@ -112,3 +112,39 @@ Deleting a recording removes the rows and then the folder. A running job must be
 
 All under `/api`. Errors return `{"error": {"code": "...", "message": "..."}}`.
 
+| Method and path | Body or query | Returns |
+|---|---|---|
+| `POST /recordings` | multipart: `file`, `title`, `language_mode`, `min_speakers`, `max_speakers` | 201, recording with job |
+| `GET /recordings` | | list with latest job and speaker count |
+| `GET /recordings/{id}` | | recording with latest job (polled for progress) |
+| `DELETE /recordings/{id}` | | 204, or 409 while a job is running |
+| `GET /recordings/{id}/audio` | Range header | `play.m4a`, 206 |
+| `GET /recordings/{id}/transcript` | | speakers and segments |
+| `POST /recordings/{id}/cancel` | | 202 |
+| `POST /recordings/{id}/retry` | | 202, only after `failed` or `cancelled` |
+| `PATCH /segments/{id}` | `text?`, `speaker_id?`, `new_speaker?`, `revision` | segment, or 409 if revision is stale |
+| `PATCH /speakers/{id}` | `name` | speaker |
+| `POST /speakers/{id}/merge` | `into_id` | updated transcript |
+| `GET /recordings/{id}/export` | `format=txt|srt|json|md`, `script=mixed|roman` | file download |
+| `GET /health` | | GPU seen, models present, worker heartbeat age |
+
+`speaker_id` and `into_id` must belong to the same recording, otherwise 400. The worker writes a heartbeat to `data/worker.heartbeat` for `/health`.
+
+## Transcript response
+
+```json
+{
+  "recording_id": "r_01",
+  "speakers": [{"id": "s_1", "name": "Speaker 1"}],
+  "segments": [
+    {"id": "g_1", "speaker_id": "s_1", "start_ms": 0, "end_ms": 3800,
+     "text": "हाँ तो last week का update दे दो",
+     "text_roman": "haan to last week ka update de do",
+     "revision": 0}
+  ]
+}
+```
+
+## Migrations
+
+Use `PRAGMA user_version` and numbered `.sql` files. An ORM can wait.
