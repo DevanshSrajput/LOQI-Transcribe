@@ -54,3 +54,21 @@ The Trelis model needs care. Its card asks for a language token plus `<|mixedcod
 
 ## GPU budget
 
+Published figures for faster-whisper put large-v3 with int8 at roughly 2.9 GB at batch size 1 and 4.5 GB at batch size 8, so 6 GB is workable. These came from other GPUs. I have no confirmed memory figure for community-1, and pyannote's embedding step can be hungry. Phase 0 measures both. If diarization runs out of memory, lower its embedding batch size, then fall back to CPU and accept the slower run.
+
+## Timestamps
+
+Use faster-whisper's own word timestamps. WhisperX's forced alignment uses a language-specific model, and a Hindi one is a poor fit for Latin-script words in the same line. If line starts miss the target, or a fine-tune returns bad timings, try cutting audio with VAD first and transcribing each chunk, which bounds the error by the chunk edges.
+
+## Offline and privacy
+
+Set `HF_HUB_OFFLINE=1` after the first download and `PYANNOTE_METRICS_ENABLED=0` to turn off pyannote telemetry. Keep the Hugging Face token in `.env`, out of git.
+
+## Security
+
+Bind to `127.0.0.1` and reject unknown `Host` headers. LAN mode is off by default and refuses to start without a passcode. It is plain HTTP, so use it only on a network I trust.
+
+Store uploads under generated IDs, never the client's filename. Run ffmpeg with an argument list (no shell) and `-protocol_whitelist file,pipe`. Reject files over 2 GB or 2 hours. Render transcript text as text, never as HTML.
+
+## Failure handling
+
