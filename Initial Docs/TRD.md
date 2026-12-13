@@ -72,3 +72,23 @@ Store uploads under generated IDs, never the client's filename. Run ffmpeg with 
 
 ## Failure handling
 
+| Failure | Behaviour |
+|---|---|
+| Unreadable file | Job fails at `prepare` with a plain message |
+| CUDA out of memory in transcribe | Retry once with `int8` |
+| CUDA out of memory in diarize | Retry once on CPU |
+| Diarization fails for another reason | Keep the transcript, label everything Speaker 1, show a warning |
+| Worker or PC restarts mid-job | On startup, `running` jobs go back to `queued` |
+| Disk full | Fail the job and keep the original upload |
+
+## Testing
+
+Unit tests for the merge step, SRT formatting and romanization. API tests with the pipeline replaced by a fake. One end-to-end run on a 60 second clip before each release. Benchmarks use `jiwer` for word error rate and `pyannote.metrics` for diarization error rate with a 0.25 s collar, overlap included.
+
+## Environment notes
+
+faster-whisper on GPU needs matching CUDA and cuDNN libraries, so follow its README for the installed version. This is the step most likely to eat an evening, especially on Windows.
+
+## Licences
+
+faster-whisper and Whisper weights are MIT. community-1 is CC-BY-4.0 (credit it in the README) and gated behind accepting terms. IndicXlit is MIT. The official IndicXlit package depends on Fairseq, which tends to break on new Python versions. A community CTranslate2 port exists; I have not tested it, so pin its revision if used.
