@@ -88,3 +88,27 @@ CREATE TABLE words (
 `words` holds the model output and is not rewritten on edit. It is there for line splitting later and for JSON export, which marks words as original.
 
 ## Claiming a job
+
+```sql
+UPDATE jobs SET status='running', started_at=:now, attempts=attempts+1
+WHERE id = (SELECT id FROM jobs WHERE status='queued' ORDER BY created_at LIMIT 1)
+RETURNING *;
+```
+
+Needs SQLite 3.35 or newer. A job that has reached 3 attempts is marked `failed` instead of being queued again.
+
+## Files
+
+```
+data/app.db
+data/media/<recording_id>/source.<ext>
+data/media/<recording_id>/model.wav
+data/media/<recording_id>/play.m4a
+```
+
+Deleting a recording removes the rows and then the folder. A running job must be cancelled first. Startup cleanup removes folders that have no row.
+
+## API
+
+All under `/api`. Errors return `{"error": {"code": "...", "message": "..."}}`.
+
