@@ -60,3 +60,27 @@ Exit: I upload a real meeting and fix it without touching a terminal or a text e
 
 ## Phase 5: harden
 
+- [ ] Walk every row of the failure table in TRD.md
+- [ ] Localhost binding, Host check, file limits
+- [ ] One start script for API, worker and built frontend
+- [ ] README with setup, licences and measured numbers
+
+Exit: fresh clone to first transcript by following the README only.
+
+## Repo layout
+
+```
+transcriber/
+  backend/
+    app/        api, db, schema.sql
+    worker/     loop and stages
+    pipeline/   prepare, asr, diarize, merge, romanize, export
+    tests/
+  frontend/     Vite app
+  bench/        bench.py, references (audio stays out of git)
+  data/         gitignored
+```
+
+## Later (v2)
+
+Split line, search across recordings, local-LLM summaries, LAN mode with accounts, fine-tuning on my corrected transcripts.
