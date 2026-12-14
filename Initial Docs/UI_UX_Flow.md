@@ -45,3 +45,28 @@ Four steps with the current one marked: Preparing, Transcribing, Finding speaker
 
 ## 3. Transcript editor (`/r/:id`)
 
+```
+< Library   Client call 12 Dec     [Mixed | Roman]  [Export]
+--------------------------------------------------------------
+Speakers: (Ravi) (Speaker 2) (Speaker 3)
+--------------------------------------------------------------
+00:00  Ravi        हाँ तो last week का update दे दो
+00:04  Speaker 2   Deployment हो गया है, testing बाकी है
+00:09  Ravi        ठीक है, Friday तक close करो
+--------------------------------------------------------------
+[>] 00:05 / 42:10   ~~~~~|~~~~~~~~~~~~~~~   1x
+```
+
+The player is fixed at the bottom. The playing line is highlighted and scrolled into view, unless I have scrolled away myself, in which case a "Jump to current" button appears.
+
+### Actions
+
+| Action | How |
+|---|---|
+| Play from a line | Click its timestamp |
+| Edit text | Click the text, type. Saves on blur or Ctrl+Enter. Esc reverts |
+| Rename speaker | Click the speaker chip, type a name, Enter. All their lines update |
+| Move one line | Click the speaker name on that line, pick another or "New speaker" |
+| Merge speakers | Chip menu, "Merge into...", confirm |
+| Switch script | Toggle at top. Roman view is read-only, with a hint to switch back to edit |
+| Export | Menu: TXT, SRT, JSON, Markdown, in the script on screen |
