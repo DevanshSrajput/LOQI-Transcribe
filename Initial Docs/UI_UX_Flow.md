@@ -70,3 +70,26 @@ The player is fixed at the bottom. The playing line is highlighted and scrolled 
 | Merge speakers | Chip menu, "Merge into...", confirm |
 | Switch script | Toggle at top. Roman view is read-only, with a hint to switch back to edit |
 | Export | Menu: TXT, SRT, JSON, Markdown, in the script on screen |
+
+### Keys
+
+| Key | Does |
+|---|---|
+| Space | Play or pause, when not typing |
+| Left / Right | Back or forward 5 s |
+| Up / Down | Previous or next line |
+| Enter | Edit the selected line |
+
+## States and messages
+
+| Case | What shows |
+|---|---|
+| Saving | Small "Saving" next to the line, then nothing |
+| Save failed | Line keeps my text, shows "Not saved. Retry" |
+| Line edited elsewhere | "This line changed. Reload it" |
+| Diarization failed | Banner: "Could not separate speakers. Transcript is complete." |
+| Delete recording | Confirm dialog naming the recording, says audio and transcript are removed for good |
+
+## Look
+
+Light and dark. Speaker chips use colour plus the name, never colour alone. Devanagari needs extra line height, so use Noto Sans Devanagari bundled with the app (no font CDN, so it works offline). All actions reachable by keyboard.
