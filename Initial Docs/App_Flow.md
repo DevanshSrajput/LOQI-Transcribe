@@ -74,3 +74,25 @@ flowchart TD
   C -->|Yes| E[Update text, rebuild text_roman, revision + 1]
   E --> F[UI shows saved line]
 ```
+
+Line start and end times stay as they were after a text edit. Merging speakers moves every line to the target, bumps their revisions and deletes the empty speaker, all in one transaction.
+
+## Export
+
+The API builds the file from the current database rows, so edits are included.
+
+| Format | Content |
+|---|---|
+| TXT | `[00:00:04] Speaker 2: text` per line |
+| SRT | Numbered cues, `HH:MM:SS,mmm` times, speaker name before text. Long lines are split into several cues using word times when the line is unedited |
+| JSON | Recording details, speakers, segments, original words |
+| Markdown | Title, date, length, then speaker headings per turn with timestamps |
+
+For an edited line, SRT splitting divides time in proportion to text length, because the stored word times no longer match.
+
+## Startup
+
+1. API applies pending migrations and checks ffmpeg is present.
+2. Worker returns `running` jobs to `queued` and deletes orphan media folders.
+3. Worker checks CUDA and that model files exist, then starts polling.
+4. If a model is missing, `/health` says which, and the Library shows a setup message instead of failing on first upload.
