@@ -25,3 +25,23 @@ Client call 12 Dec  42:10    3         Done
 Interview, round 1  18:05    -         Transcribing 40%
 standup.m4a         07:31    -         Queued (2nd)
 ```
+
+Empty state: "Drop an audio file here. It stays on this computer."
+
+## 2. Upload dialog
+
+| Field | Default |
+|---|---|
+| File | required |
+| Title | filename without extension |
+| Language | Auto (also Hindi, English, Hinglish) |
+| Speakers | Detect (or give a minimum and maximum) |
+
+The button reads "Start". A byte progress bar shows while the file copies.
+
+## Progress view (`/r/:id` before it is done)
+
+Four steps with the current one marked: Preparing, Transcribing, Finding speakers, Assembling. Transcribing shows a percentage taken from the audio position reached. The other steps show a spinner because I have no honest percentage for them. A Cancel button, and on failure a short reason with Retry.
+
+## 3. Transcript editor (`/r/:id`)
+
