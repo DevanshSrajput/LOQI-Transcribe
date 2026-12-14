@@ -19,3 +19,23 @@ Exit: both finish without running out of memory, and the hour takes under 20 min
 
 ## Phase 1: test set and model benchmark
 
+- [ ] Collect 30 minutes of clips: Hindi, English, Hinglish, one noisy
+- [ ] Write reference transcripts in mixed script, with speaker turns as RTTM
+- [ ] Mark 50 line start times by hand
+- [ ] Write `bench.py` to report word error rate (as written and romanized), DER, timing error and speed
+- [ ] Run the five setups from TRD.md
+
+Exit: one model picked, numbers saved in `BENCHMARK.md`, targets revised once if needed. Hand-correcting takes longer than it sounds, so start by correcting model output instead of typing from scratch, then listen through once without looking to catch words the model dropped.
+
+## Phase 2: pipeline as a command
+
+- [ ] `python -m transcriber input.m4a --out out.json`
+- [ ] Stages in child processes
+- [ ] Merge logic with unit tests
+- [ ] Romanization, with tests on 20 Hinglish lines
+- [ ] TXT, SRT, JSON, Markdown exporters
+
+Exit: one command gives a correct-looking transcript with speakers. This is already useful on its own.
+
+## Phase 3: backend
+
