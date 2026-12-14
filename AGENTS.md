@@ -25,3 +25,27 @@
 - **Reproducibility:** Pin versions, avoid global mutable state, and keep local data/artifacts cleanly separated from source code.
 
 ---
+
+## 3. SOLID Principles (Technology-Agnostic)
+
+| Principle | Operational Rule in This Repository |
+|---|---|
+| **S — Single Responsibility** | Separate transport/UI, job orchestration, domain processing, and persistence so each module has one reason to change. |
+| **O — Open/Closed** | Design pipelines, exporters, and model adapters around clear contracts so new formats or stages plug in without rewriting core orchestrators. |
+| **L — Liskov Substitution** | Any fake, test double, or alternative provider (e.g., ASR/diarization adapter) must honor the exact contract, error semantics, and invariants of its abstraction. |
+| **I — Interface Segregation** | Keep module interfaces narrow; consumers depend only on the operations and fields they actually use. |
+| **D — Dependency Inversion** | High-level domain workflows depend on abstract contracts/ports, not concrete vendor SDKs, subprocess commands, or storage drivers. |
+
+---
+
+## 4. Naming Conventions & Code Organization
+
+- **Files & Directories:** Use consistent, predictable casing per ecosystem once chosen (`snake_case` for Python modules/scripts, `kebab-case` or `PascalCase` per frontend convention). Never mix conventions within the same layer.
+- **Identifiers:** Use descriptive, domain-accurate names (`recording`, `segment`, `speaker`, `job`, `revision`) matching [Initial Docs/](./Initial%20Docs/) terminology. Avoid cryptic abbreviations except established domain acronyms (`WER`, `DER`, `SRT`, `VAD`, `ASR`, `API`, `CLI`).
+- **Constants & Config:** Uppercase `SNAKE_CASE` for environment variables and compile-time constants; group runtime settings in explicit configuration schemas.
+- **Separation of Concerns:** Keep source code, tests, benchmarks, operational scripts, documentation, and runtime `data/` strictly separated. Never commit generated media, model weights, or user data.
+
+---
+
+## 5. Security Standards
+
