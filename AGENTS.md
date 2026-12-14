@@ -49,3 +49,32 @@
 
 ## 5. Security Standards
 
+- **Zero Secrets in VCS:** Never commit tokens (e.g., Hugging Face tokens), passcodes, `.env` files, or credentials. Provide templates (`.config/env.example`) only.
+- **Untrusted Input & Files:** Never trust client-supplied filenames, MIME types, or paths; generate internal IDs for storage and sanitize path traversal.
+- **Safe Process Execution:** Invoke external binaries (such as `ffmpeg`/`ffprobe`) using argument arrays without shell interpolation, and restrict allowed protocols.
+- **Safe Rendering:** Treat all transcribed, edited, or imported text as plain text—never inject unescaped content into HTML/DOM sinks.
+- **Network Exposure:** Default local services to loopback binding (`127.0.0.1`), validate `Host` headers, and enforce explicit authentication/passcode checks before enabling any LAN exposure.
+- **Dependency Hygiene:** Audit dependencies and run vulnerability/SAST/secret checks before release (see [standards/security/](./standards/security/README.md)).
+
+---
+
+## 6. Performance Guidelines
+
+- **Resource-Aware Execution:** Respect hardware ceilings (target: 6 GB VRAM GPU, single-user local PC). Isolate heavy compute stages when needed to guarantee memory/VRAM release.
+- **Non-Blocking I/O & UI:** Keep interactive APIs and UI threads responsive; offload long-running work to background workers/processes.
+- **Large Payload Handling:** Support range streaming for media and viewport virtualization/windowing for long transcripts when rendering cost grows.
+- **Measure Before Optimizing:** Benchmark against concrete targets before introducing caching or complexity.
+
+---
+
+## 7. Accessibility Requirements (WCAG 2.2 AA)
+
+- **Target Standard:** All user-facing interfaces must conform to **WCAG 2.2 Level AA** (see [standards/accessibility/wcag-2.2-aa.md](./standards/accessibility/wcag-2.2-aa.md)).
+- **Keyboard Operability:** Every interactive workflow must be reachable and operable via keyboard alone, with visible focus indicators and non-conflicting shortcuts.
+- **Non-Color Indicators:** Never rely on color alone (e.g., speaker chips must pair color with text labels/names).
+- **Offline Typography & Contrast:** Bundle required scripts/fonts (including Devanagari support) locally with compliant contrast ratios (`>= 4.5:1` normal text, `>= 3:1` large text/UI components).
+
+---
+
+## 8. Documentation, Error Handling & Logging
+
