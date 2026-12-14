@@ -47,3 +47,30 @@ stateDiagram-v2
   done --> [*]
 ```
 
+Retry creates a new job for the same recording, so old errors stay visible in the table. The worker checks `cancel_requested` every second and kills the child process if set.
+
+## Merge step
+
+```mermaid
+flowchart TD
+  A[Next word] --> B{Overlaps a speaker turn?}
+  B -->|Yes| C[Take turn with most overlap]
+  B -->|No| D[Take nearest turn]
+  C --> E{New speaker, long pause, or line too long?}
+  D --> E
+  E -->|Yes| F[Start new line]
+  E -->|No| G[Add to current line]
+```
+
+Speakers are numbered in order of first appearance, so the first voice heard is Speaker 1.
+
+## Editing
+
+```mermaid
+flowchart TD
+  A[User changes a line] --> B[PATCH with revision]
+  B --> C{Revision current?}
+  C -->|No| D[409, user reloads the line]
+  C -->|Yes| E[Update text, rebuild text_roman, revision + 1]
+  E --> F[UI shows saved line]
+```
