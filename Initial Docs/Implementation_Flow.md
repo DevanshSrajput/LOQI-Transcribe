@@ -39,3 +39,24 @@ Exit: one command gives a correct-looking transcript with speakers. This is alre
 
 ## Phase 3: backend
 
+- [ ] Apply `schema.sql`
+- [ ] Upload, list, detail, delete, audio with range requests
+- [ ] Worker: claim, stage progress, cancel, retry, restart recovery
+- [ ] Edit and speaker endpoints, export
+- [ ] API tests with a fake pipeline
+
+Exit: whole flow works through `curl`, and killing the worker mid-job recovers.
+
+## Phase 4: frontend
+
+- [ ] Library and upload
+- [ ] Progress view (poll every 2 s)
+- [ ] Editor with player and line highlight
+- [ ] Editing, rename, move, merge
+- [ ] Script toggle, export, keyboard keys
+- [ ] Render only visible lines if a 1 hour transcript feels slow
+
+Exit: I upload a real meeting and fix it without touching a terminal or a text editor.
+
+## Phase 5: harden
+
