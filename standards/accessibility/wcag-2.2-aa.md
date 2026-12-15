@@ -23,3 +23,16 @@ All user-facing web interfaces and interactive components in **Transcriber** mus
 - **Focus Not Obscured & Appearance (2.4.11, 2.4.7):** Sticky bottom audio player and headers must never cover the currently focused transcript line; all focusable elements must display a clear `:focus-visible` indicator.
 - **Target Size Minimum (2.5.8):** Interactive hit targets (buttons, timestamps, speaker chips) must be at least `24x24 CSS px` (aim for `36–44 px` for primary controls).
 
+### Understandable & Robust
+- **Language Attributes (3.1.1, 3.1.2):** Set document `lang` and appropriate script/language metadata where mixed Devanagari and Latin content appear; bundle **Noto Sans Devanagari** locally (no external font CDN) with generous line-height so Devanagari matras/conjuncts never clip.
+- **Error Identification & Confirmation (3.3.1, 3.3.4):** Inline save failures (`Not saved. Retry`), stale revision conflicts (`409`), and destructive delete confirmations must use accessible status/alert regions (`role="status"`, `role="alert"`, modal focus management) and require explicit confirmation naming the recording before deletion.
+- **Status Messages (4.1.3):** Progress updates, auto-save feedback (`Saving`), and warning banners (e.g., diarization fallback) must announce politely via ARIA live regions without stealing focus.
+
+---
+
+## 2. Verification Checklist (Mandatory Before Release)
+- [ ] Full keyboard-only walkthrough of Library -> Upload -> Progress -> Transcript Editor -> Export -> Delete.
+- [ ] Automated accessibility audit via Chrome DevTools / `a11y-debugging` (axe/Lighthouse a11y checks) with zero critical/serious violations.
+- [ ] Contrast verified in both Light and Dark themes.
+- [ ] Sticky player does not obscure focused lines when tabbing or navigating with `Up`/`Down`.
+- [ ] Mixed Devanagari + Latin text renders cleanly offline with zero clipped ascenders/descenders.
