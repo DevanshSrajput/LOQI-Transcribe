@@ -8,3 +8,18 @@ All user-facing web interfaces and interactive components in **Transcriber** mus
 
 ## 1. Core WCAG 2.2 AA Requirements
 
+### Perceivable
+- **Text Alternatives (1.1.1):** All icon-only controls (play/pause, export, delete, merge, upload dropzone) must have descriptive `aria-label` or visually hidden text.
+- **Info & Relationships (1.3.1):** Use semantic HTML landmarks (`<header>`, `<main>`, `<table>`, `<button>`, `<dialog>`), explicit `<label>` elements on all form controls, and proper heading hierarchy.
+- **Use of Color (1.4.1):** Never convey speaker identity, job status, or validation errors by color alone. Speaker chips must always pair color with the speaker's text name; status badges must pair color with status text/icons.
+- **Contrast Minimum (1.4.3) & Non-Text Contrast (1.4.11):**
+  - Normal text contrast `>= 4.5:1`; large text (`>= 18pt` or `>= 14pt bold`) `>= 3.0:1` in both **light and dark** themes.
+  - Interactive UI borders, focus rings, waveform controls, and status indicators `>= 3.0:1`.
+- **Reflow & Resize (1.4.4, 1.4.10):** Usable down to tablet width without horizontal scrolling or clipped controls at 200% zoom.
+
+### Operable
+- **Keyboard Accessible (2.1.1, 2.1.2):** Every action (upload, cancel/retry, play/pause, seek, edit line, rename/move/merge speaker, toggle Mixed/Roman script, export, delete) must be 100% operable by keyboard with zero keyboard traps.
+- **Shortcut Safety (2.1.4):** Single-key shortcuts (`Space`, `Enter`, arrow keys) must be disabled automatically whenever focus is inside text inputs, textareas, inline editors, or modal text fields.
+- **Focus Not Obscured & Appearance (2.4.11, 2.4.7):** Sticky bottom audio player and headers must never cover the currently focused transcript line; all focusable elements must display a clear `:focus-visible` indicator.
+- **Target Size Minimum (2.5.8):** Interactive hit targets (buttons, timestamps, speaker chips) must be at least `24x24 CSS px` (aim for `36–44 px` for primary controls).
+
