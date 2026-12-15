@@ -78,3 +78,31 @@
 
 ## 8. Documentation, Error Handling & Logging
 
+- **Documentation:** Document non-obvious *why* decisions, invariants, public interfaces, and setup/runbooks. Keep [MEMORIES.md](./MEMORIES.md), [DECISIONS.md](./DECISIONS.md), and [WORKFLOWS.md](./WORKFLOWS.md) synchronized with project state.
+- **Error Handling:** Fail loudly at boundaries with structured, user-safe error messages; never swallow exceptions silently. Distinguish recoverable operational errors from fatal bugs.
+- **Logging:** Emit structured, contextual logs (timestamp, level, component, job/request ID) without leaking secrets, PII, or raw sensitive media paths.
+
+---
+
+## 9. Git & Version Control Practices
+
+- **Atomic Commits:** One logical change per commit using Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, `ci:`).
+- **Branch Discipline:** Keep `main` always buildable and tested; perform feature and experiment work on scoped branches once VCS is initialized.
+- **Ignored Artifacts:** Exclude runtime data (`data/`), local `.env`, model caches, test audio clips, and build outputs from version control.
+
+---
+
+## 10. Agent Collaboration, Review & Approval Rules
+
+Five specialized roles govern lifecycle work (charters in [agents/README.md](./agents/README.md)):
+1. **Design Engineer** — UX/UI, design system, accessibility, responsiveness.
+2. **Planning & Architecture Engineer** *(Primary Coordinator)* — requirements, research, architecture, ADRs, task decomposition, delegation.
+3. **Development Engineer** — backend, frontend, API, data layer, pipeline implementation.
+4. **Testing & Quality Engineer** *(Independent Verifier)* — unit/integration/E2E, static/security/accessibility verification, quality gates.
+5. **DevOps & Deployment Engineer** — environments, build automation, CI/CD, logging, monitoring, release/rollback.
+
+**Mandatory Collaboration Rules:**
+- **Coordination:** Planning & Architecture Engineer decomposes tasks and coordinates handoffs via [DECISIONS.md](./DECISIONS.md) and [MEMORIES.md](./MEMORIES.md).
+- **Independent Verification:** Testing & Quality Engineer independently validates deliverables; the author agent never self-certifies quality gates.
+- **Human Approval Checkpoints:** Explicit user approval is required before: (a) locking technology/architecture ADRs, (b) initializing VCS/external services, (c) installing dependencies or downloading large models, (d) destructive/irreversible operations, and (e) releases.
+- **Review Standard:** Every code or config change requires verified checks, clear diff scope, adherence to SOLID OS ([standards/](./standards/README.md)), and zero unverified claims.
