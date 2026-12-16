@@ -12,3 +12,17 @@
 - **Liskov Substitution:** Test fakes (e.g., fake ASR/diarization pipeline for API tests) must preserve the exact return types, invariants, and error semantics of real stages.
 - **Interface Segregation:** Pass only needed fields/capabilities to stages and components rather than dumping global app state.
 - **Dependency Inversion:** Core job orchestration and domain services depend on thin protocol/interface abstractions for model execution and persistence.
+
+## 3. Error Handling & Diagnostics
+- Never silently swallow errors (`except: pass` or empty `catch`).
+- Classify failures explicitly:
+  - **User/Input Errors** (unsupported format, oversized upload, invalid revision `409`) -> clear actionable message, no stack trace leaked to UI.
+  - **Recoverable Operational Errors** (CUDA OOM -> retry `int8` or CPU fallback; diarization failure -> keep transcript as `Speaker 1` with warning).
+  - **Fatal/Unexpected Errors** -> log structured context with correlation/job ID, mark job `failed`, preserve original upload.
+- External process invocations must capture `returncode`, `stderr`, and enforce timeouts/cancellation polling.
+
+## 4. Measurable Acceptance Criteria (Pillar S)
+- [ ] Zero formatter or linter errors once stack tooling is configured.
+- [ ] Zero high-complexity god functions where splitting into pure helper + I/O wrapper improves clarity.
+- [ ] 100% of pure domain modules (`merge`, `romanize`, `export`) covered by deterministic unit tests.
+- [ ] All public functions, schemas, and non-obvious trade-offs carry concise docstrings or *why* comments.
