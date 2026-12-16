@@ -33,3 +33,20 @@ Because CI runners typically lack an RTX 3050 GPU and large gated Hugging Face m
    - Run 60-second real audio E2E clip on RTX 3050 (6 GB) verifying `prepare -> transcribe -> diarize -> merge -> romanize -> export`.
    - Verify offline mode (`HF_HUB_OFFLINE=1`), `/health`, and fresh startup script.
 
+### Branch Protection & Approval Recommendations (Once Git Initialized)
+- Protect `main`: disallow direct force-pushes and require PRs with passing `fast-static`, `build-and-unit`, and `supply-chain` checks.
+- Require independent **Testing & Quality Engineer** verification sign-off on PRs and explicit **Human Approval** for releases and schema/ADR changes.
+
+---
+
+## 3. Pending Implementation Checklist (Stack-Dependent Automation)
+
+Execute these items **only after** `ADR-002`, `ADR-003`, and `ADR-007` are approved:
+
+- [ ] Initialize Git repository (`git init`) and move `.config/gitignore.template` -> `.gitignore` and `.config/.editorconfig` -> `.editorconfig` at root.
+- [ ] Pin Python runtime via `uv` (`pyproject.toml` + `uv.lock`) and verify CUDA/PyTorch/FFmpeg compatibility (Phase 0).
+- [ ] Configure Python linter, formatter, type-checker, SAST, and `pytest` in `pyproject.toml`.
+- [ ] Configure Frontend `package.json` scripts (`lint`, `typecheck`, `test`, `build`, `a11y` checks) once frontend is scaffolded (Phase 4).
+- [ ] Add local git pre-commit hook or `scripts/check.ps1` running fast static + unit checks.
+- [ ] Add CI workflow file (e.g., `.github/workflows/ci.yml`) if GitHub remote is selected in `ADR-007`.
+- [ ] Optionally configure `rtk` and `.agents/hooks.json` (`ADR-008`) after build/test commands exist.
