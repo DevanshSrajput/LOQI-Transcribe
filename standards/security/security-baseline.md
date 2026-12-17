@@ -20,3 +20,14 @@
 - Store Hugging Face tokens (`HF_TOKEN`) and any future passcodes strictly in untracked `.env` files or OS credential stores.
 - Maintain `.config/env.example` with placeholder values only.
 - Run automated secret scanning before merges and releases.
+
+## 4. Supply Chain & Static Security Gates
+- Pin dependency versions via lockfiles (`uv.lock`, `package-lock.json` once initialized).
+- Pin exact revisions/commits for third-party community-converted models or Hugging Face previews.
+- Run dependency vulnerability scanning and SAST on every PR and release (see [cicd-and-quality-gates.md](../production-readiness/cicd-and-quality-gates.md)).
+
+## 5. Measurable Acceptance Criteria
+- [ ] Zero secrets detected in repository history or working tree.
+- [ ] Zero high/critical findings from dependency audit and SAST tools.
+- [ ] Verified path-traversal, oversized-upload, invalid-Host-header, and XSS regression tests pass.
+- [ ] Verified outbound network isolation during transcription (`HF_HUB_OFFLINE=1`).
