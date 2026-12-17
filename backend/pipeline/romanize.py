@@ -318,3 +318,76 @@ def _tokenize_consonant_units(word: str) -> list[tuple[str, str, bool]]:
     return units
 
 
+def _transliterate_devanagari_word(word: str) -> str:
+    """Transliterate a single Devanagari word with Hindi schwa deletion heuristics."""
+    if word in _COMMON_WORD_OVERRIDES:
+        return _COMMON_WORD_OVERRIDES[word]
+
+    units = _tokenize_consonant_units(word)
+    if not units:
+        return word
+
+    out: list[str] = []
+    total = len(units)
+    for idx, (kind, base, has_schwa) in enumerate(units):
+        if kind != "cons" or not has_schwa:
+            # Handle nasal before bilabial (p, ph, b, bh, m) -> m
+            if (
+                kind == "nasal"
+                and idx + 1 < total
+                and units[idx + 1][1].startswith(("p", "b", "m"))
+            ):
+                out.append("m")
+            else:
+                out.append(base)
+            continue
+
+        # Decide whether inherent 'a' schwa should be retained or deleted
+        is_last = idx == total - 1
+        next_kind = units[idx + 1][0] if idx + 1 < total else None
+        prev_kind = units[idx - 1][0] if idx > 0 else None
+
+        # Keep schwa on single-consonant words, before conjuncts, or if preceded by halant cluster
+        keep_schwa = False
+        if total == 1:
+            keep_schwa = True
+        elif is_last:
+            # Word-final schwa is deleted in Hindi unless preceded by dead consonant cluster
+            keep_schwa = prev_kind == "cons" and not units[idx - 1][2]
+        else:
+            # Medial schwa deleted in VC_CV pattern (prev has vowel, next has vowel)
+            next_has_vowel = next_kind == "cons_v" or (
+                idx + 2 < total and next_kind == "cons" and units[idx + 1][2]
+            )
+            prev_had_vowel = prev_kind in ("vowel", "cons_v") or (
+                prev_kind == "cons" and units[idx - 1][2]
+            )
+            if idx == 0:
+                keep_schwa = True
+            elif prev_had_vowel and next_kind == "cons_v":
+                keep_schwa = False
+            elif prev_had_vowel and next_has_vowel and idx + 1 < total - 1:
+                keep_schwa = False
+            else:
+                keep_schwa = True
+
+        out.append(base + ("a" if keep_schwa else ""))
+
+    return "".join(out)
+
+
+class RuleBasedHindiTransliterator:
+    """Offline, zero-dependency Devanagari-to-Roman transliterator."""
+
+    def transliterate(self, text: str) -> str:
+        return romanize_text(text)
+
+
+def romanize_text(text: str) -> str:
+    """Convert Devanagari tokens to Roman while preserving Latin words and punctuation."""
+    if not text:
+        return ""
+    return _DEVANAGARI_WORD_RE.sub(
+        lambda m: _transliterate_devanagari_word(m.group(0)),
+        text,
+    )
