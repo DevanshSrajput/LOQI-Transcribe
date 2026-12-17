@@ -249,3 +249,72 @@ _DANDA = "\u0964"
 _DOUBLE_DANDA = "\u0965"
 
 
+def _tokenize_consonant_units(word: str) -> list[tuple[str, str, bool]]:
+    """Parse a Devanagari word into (kind, roman_base, has_inherent_schwa) units."""
+    units: list[tuple[str, str, bool]] = []
+    i = 0
+    n = len(word)
+    while i < n:
+        ch = word[i]
+        if ch in (_DANDA, _DOUBLE_DANDA):
+            units.append(("punct", ".", False))
+            i += 1
+            continue
+        if ch in _DIGITS:
+            units.append(("digit", _DIGITS[ch], False))
+            i += 1
+            continue
+        if ch in _INDEPENDENT_VOWELS:
+            units.append(("vowel", _INDEPENDENT_VOWELS[ch], False))
+            i += 1
+            continue
+        if ch == _ANUSVARA:
+            units.append(("nasal", "n", False))
+            i += 1
+            continue
+        if ch == _CHANDRABINDU:
+            units.append(("nasal", "n", False))
+            i += 1
+            continue
+        if ch == _VISARGA:
+            units.append(("visarga", "h", False))
+            i += 1
+            continue
+
+        # Special conjuncts (3 chars)
+        matched_conj = None
+        if i + 3 <= n and word[i : i + 3] in _SPECIAL_CONJUNCTS:
+            matched_conj = _SPECIAL_CONJUNCTS[word[i : i + 3]]
+            i += 3
+        elif i + 2 <= n and word[i : i + 2] in _NUKTA_CONSONANTS:
+            matched_conj = _NUKTA_CONSONANTS[word[i : i + 2]]
+            i += 2
+        elif ch in _NUKTA_CONSONANTS:
+            matched_conj = _NUKTA_CONSONANTS[ch]
+            i += 1
+        elif ch in _BASE_CONSONANTS:
+            matched_conj = _BASE_CONSONANTS[ch]
+            i += 1
+
+        if matched_conj is not None:
+            if i < n and word[i] == _NUKTA:
+                i += 1
+            if i < n and word[i] == _HALANT:
+                i += 1
+                units.append(("cons", matched_conj, False))
+            elif i < n and word[i] in _MATRAS:
+                matra = _MATRAS[word[i]]
+                i += 1
+                units.append(("cons_v", matched_conj + matra, False))
+            else:
+                units.append(("cons", matched_conj, True))
+            continue
+
+        if ch in _MATRAS:
+            units.append(("vowel", _MATRAS[ch], False))
+        elif ch not in (_HALANT, _NUKTA):
+            units.append(("other", ch, False))
+        i += 1
+    return units
+
+
