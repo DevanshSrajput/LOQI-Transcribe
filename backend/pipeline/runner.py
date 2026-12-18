@@ -90,3 +90,159 @@ def _is_oom(res: subprocess.CompletedProcess[str]) -> bool:
     return "out of memory" in combined or "cuda error" in combined or "cublas" in combined
 
 
+def run_transcription_pipeline(
+    source_path: Path,
+    work_dir: Path,
+    *,
+    language_mode: LanguageMode = "auto",
+    min_speakers: int | None = None,
+    max_speakers: int | None = None,
+    speaker_names: list[str] | None = None,
+    speaker_map: dict[str, str] | None = None,
+    asr_model: str = "large-v3",
+    batch_size: int = 4,
+    skip_playback_copy: bool = False,
+    on_stage: StageCallback | None = None,
+    is_cancelled: CancelCheck | None = None,
+) -> PipelineResult:
+    """Execute prepare -> transcribe -> diarize -> merge with isolated GPU stages."""
+
+    def notify(stage: str, progress: float | None = None) -> None:
+        if on_stage is not None:
+            on_stage(stage, progress)
+
+    def check_cancel() -> None:
+        if is_cancelled is not None and is_cancelled():
+            raise JobCancelledError("Job cancelled by user.")
+
+    check_cancel()
+    notify("prepare", None)
+    prepared = prepare_audio(source_path, work_dir, skip_playback_copy=skip_playback_copy)
+    check_cancel()
+
+    # Stage 2: Transcribe in isolated child process
+    notify("transcribe", 0.0)
+    asr_json = work_dir / "asr.json"
+    asr_cmd = [
+        sys.executable,
+        "-m",
+        "backend.pipeline.asr",
+        "--wav",
+        str(prepared.wav_path),
+        "--out",
+        str(asr_json),
+        "--language",
+        language_mode,
+        "--model",
+        asr_model,
+        "--compute-type",
+        "int8_float16",
+        "--batch-size",
+        str(batch_size),
+    ]
+
+    def handle_asr_line(line: str) -> None:
+        try:
+            payload = json.loads(line)
+            if "progress" in payload:
+                notify("transcribe", float(payload["progress"]))
+        except ValueError:
+            pass
+
+    res_asr = _run_cancellable_child(
+        asr_cmd, is_cancelled=is_cancelled, on_stdout_line=handle_asr_line
+    )
+    if res_asr.returncode != 0 and _is_oom(res_asr):
+        retry_cmd = [
+            *asr_cmd[:-4],
+            "--compute-type",
+            "int8",
+            "--batch-size",
+            "1",
+        ]
+        res_asr = _run_cancellable_child(
+            retry_cmd, is_cancelled=is_cancelled, on_stdout_line=handle_asr_line
+        )
+    if res_asr.returncode != 0:
+        msg = res_asr.stderr.strip()[:400]
+        raise PipelineError("transcribe_failed", f"Transcription failed: {msg}")
+
+    asr_data = json.loads(asr_json.read_text(encoding="utf-8"))
+    words = [
+        Word(
+            start_ms=w["start_ms"],
+            end_ms=w["end_ms"],
+            word=w["word"],
+            confidence=w.get("confidence"),
+        )
+        for w in asr_data["words"]
+    ]
+
+    # Stage 3: Diarize in isolated child process with OOM fallback + non-fatal warning fallback
+    check_cancel()
+    notify("diarize", None)
+    diar_json = work_dir / "diarize.json"
+    base_diar = [
+        sys.executable,
+        "-m",
+        "backend.pipeline.diarize",
+        "--wav",
+        str(prepared.wav_path),
+        "--out",
+        str(diar_json),
+    ]
+    if min_speakers is not None:
+        base_diar.extend(["--min-speakers", str(min_speakers)])
+    if max_speakers is not None:
+        base_diar.extend(["--max-speakers", str(max_speakers)])
+
+    warning: str | None = None
+    turns: list[Turn] = []
+    res_diar = _run_cancellable_child([*base_diar, "--device", "cuda"], is_cancelled=is_cancelled)
+    if res_diar.returncode != 0 and _is_oom(res_diar):
+        res_diar = _run_cancellable_child(
+            [*base_diar, "--device", "cuda", "--embedding-batch-size", "4"],
+            is_cancelled=is_cancelled,
+        )
+        if res_diar.returncode != 0:
+            res_diar = _run_cancellable_child(
+                [*base_diar, "--device", "cpu"], is_cancelled=is_cancelled
+            )
+
+    if res_diar.returncode == 0 and diar_json.is_file():
+        diar_data = json.loads(diar_json.read_text(encoding="utf-8"))
+        turns = [
+            Turn(start_ms=t["start_ms"], end_ms=t["end_ms"], speaker=t["speaker"])
+            for t in diar_data["turns"]
+        ]
+    else:
+        warning = "Could not separate speakers. Transcript is complete."
+
+    # Stage 4: Merge & Romanize
+    check_cancel()
+    notify("merge", None)
+    segments = merge_words_and_turns(words, turns)
+
+    seen_speakers: dict[str, SpeakerInfo] = {}
+    for seg in segments:
+        if seg.speaker_label not in seen_speakers:
+            seen_speakers[seg.speaker_label] = SpeakerInfo(
+                id="",
+                label=seg.speaker_label,
+                name=seg.speaker_name,
+            )
+
+    speakers, segments = apply_speaker_names(
+        list(seen_speakers.values()),
+        segments,
+        positional_names=speaker_names,
+        name_map=speaker_map,
+    )
+
+    return PipelineResult(
+        duration_ms=prepared.duration_ms,
+        asr_model=asr_data.get("model", asr_model),
+        speakers=speakers,
+        segments=segments,
+        warning=warning,
+    )
