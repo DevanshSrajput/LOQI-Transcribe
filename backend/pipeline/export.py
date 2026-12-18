@@ -116,3 +116,90 @@ def export_srt(segments: list[Segment], script: ScriptMode = "mixed") -> str:
     return ("\n\n".join(blocks) + "\n") if blocks else ""
 
 
+def export_json(
+    recording_meta: dict,
+    speakers: list[SpeakerInfo],
+    segments: list[Segment],
+    script: ScriptMode = "mixed",
+) -> str:
+    """Serialize recording, speakers, segments, and original words to JSON."""
+    payload = {
+        "recording": recording_meta,
+        "script": script,
+        "speakers": [asdict(s) for s in speakers],
+        "segments": [
+            {
+                "id": seg.id,
+                "speaker_id": seg.speaker_id,
+                "speaker_name": seg.speaker_name,
+                "start_ms": seg.start_ms,
+                "end_ms": seg.end_ms,
+                "text": _pick_text(seg, script),
+                "text_mixed": seg.text,
+                "text_roman": seg.text_roman,
+                "original_text": seg.original_text,
+                "revision": seg.revision,
+                "original_words": [asdict(w) for w in seg.words],
+            }
+            for seg in segments
+        ],
+    }
+    return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+
+
+def export_markdown(
+    title: str,
+    created_at: str,
+    duration_ms: int | None,
+    segments: list[Segment],
+    script: ScriptMode = "mixed",
+) -> str:
+    """Serialize transcript to Markdown grouped by speaker turns."""
+    dur_str = format_hms(duration_ms) if duration_ms is not None else "00:00:00"
+    parts = [f"# {title}", "", f"- **Date:** {created_at}", f"- **Length:** {dur_str}", ""]
+
+    prev_speaker: str | None = None
+    for seg in segments:
+        text = _pick_text(seg, script)
+        ts = format_hms(seg.start_ms)
+        if seg.speaker_name != prev_speaker:
+            parts.append(f"## {seg.speaker_name} ({ts})")
+            parts.append("")
+            prev_speaker = seg.speaker_name
+            parts.append(text)
+        else:
+            parts.append(f"[{ts}] {text}")
+        parts.append("")
+
+    return "\n".join(parts)
+
+
+def render_export(
+    fmt: ExportFormat,
+    *,
+    title: str,
+    created_at: str,
+    duration_ms: int | None,
+    recording_meta: dict,
+    speakers: list[SpeakerInfo],
+    segments: list[Segment],
+    script: ScriptMode = "mixed",
+) -> tuple[str, str, str]:
+    """Return (content, media_type, file_extension) for the requested format."""
+    if fmt == "txt":
+        return export_txt(segments, script), "text/plain; charset=utf-8", "txt"
+    if fmt == "srt":
+        return export_srt(segments, script), "application/x-subrip; charset=utf-8", "srt"
+    if fmt == "json":
+        return (
+            export_json(recording_meta, speakers, segments, script),
+            "application/json; charset=utf-8",
+            "json",
+        )
+    if fmt == "md":
+        return (
+            export_markdown(title, created_at, duration_ms, segments, script),
+            "text/markdown; charset=utf-8",
+            "md",
+        )
+    raise ValueError(f"Unsupported export format: {fmt}")
