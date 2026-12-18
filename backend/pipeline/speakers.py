@@ -198,3 +198,41 @@ def _load_saved_transcript(input_path: Path) -> tuple[dict, list[SpeakerInfo], l
     return {"title": input_path.stem, "duration_ms": None}, speakers, segments
 
 
+def rename_saved_transcript(
+    input_path: Path,
+    out_path: Path | None = None,
+    *,
+    positional_names: list[str] | None = None,
+    name_map: dict[str, str] | None = None,
+    fmt: ExportFormat | None = None,
+    script: ScriptMode = "mixed",
+) -> Path:
+    """Rename speakers in an existing saved JSON/TXT transcript and write output."""
+    meta, speakers, segments = _load_saved_transcript(input_path)
+    updated_speakers, updated_segments = apply_speaker_names(
+        speakers,
+        segments,
+        positional_names=positional_names,
+        name_map=name_map,
+    )
+
+    target = out_path or input_path
+    resolved_fmt: ExportFormat = fmt or (
+        target.suffix.lower().lstrip(".")
+        if target.suffix.lower().lstrip(".") in ("txt", "srt", "json", "md")
+        else "txt"
+    )  # type: ignore[assignment]
+
+    content, _, _ = render_export(
+        resolved_fmt,
+        title=str(meta.get("title") or input_path.stem),
+        created_at=str(meta.get("created_at") or ""),
+        duration_ms=meta.get("duration_ms"),
+        recording_meta=meta,
+        speakers=updated_speakers,
+        segments=updated_segments,
+        script=script,
+    )
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content, encoding="utf-8")
+    return target
