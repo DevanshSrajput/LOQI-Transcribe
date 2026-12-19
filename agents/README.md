@@ -18,3 +18,23 @@ Antigravity does **not** statically auto-register subagent types from arbitrary 
 | **3. Development Engineer** | [development-engineer/](./development-engineer/README.md) | Backend, frontend, API endpoints, SQLite schema/migrations, ML pipeline stages, unit tests | `ponytail`, `ponytail-review`, `context7-mcp`, `react-best-practices`, `managing-python-dependencies` |
 | **4. Testing & Quality Engineer** *(Independent Validator)* | [testing-engineer/](./testing-engineer/README.md) | Unit/integration/E2E/regression tests, static analysis, SAST, security & WCAG 2.2 AA verification, quality gates | `a11y-debugging`, `ponytail-review`, `browser` subagent |
 | **5. DevOps & Deployment Engineer** | [devops-engineer/](./devops-engineer/README.md) | Environments, `uv`/Node reproducibility, CI/CD, logging/monitoring, `/health`, local packaging, rollback | `managing-python-dependencies`, `accidental-data-loss-prevention` |
+
+---
+
+## 3. Agent Collaboration Protocol
+
+### Ownership & Role Boundaries
+- **Primary Coordinator:** **Planning & Architecture Engineer** owns requirement breakdown, dependency sequencing, task delegation, and ADR maintenance.
+- **Independent Verification:** **Testing & Quality Engineer** independently validates deliverables. The Development or Design Engineer must never self-certify final quality gates.
+- **No Silent Overwrites:** No agent may overwrite another agent's artifacts or modify shared contracts (`Backend_Schema`, API shapes, `DECISIONS.md`, `AGENTS.md`) without coordination through the Planning & Architecture Engineer and recording an ADR/memory update.
+
+### Communication & Task Handoffs
+Every task handoff between agents must specify in a structured brief:
+1. **Goal & Requirement Link:** PRD ID (`F1`–`F10`) or Phase (`Phase 0`–`Phase 5`).
+2. **Owned Scope & Files:** Exact files/directories the receiving agent may edit.
+3. **Relevant Decisions & Constraints:** Applicable ADRs from [DECISIONS.md](../DECISIONS.md) and facts from [MEMORIES.md](../MEMORIES.md).
+4. **Exit Criteria:** Exact checks, tests, or artifacts proving completion.
+
+### Shared Context & Memory Synchronization
+- Before starting work, every agent reads [AGENTS.md](../AGENTS.md), relevant sections of [MEMORIES.md](../MEMORIES.md), and relevant ADRs in [DECISIONS.md](../DECISIONS.md).
+- Discoveries (benchmarks, environment quirks, bugs, new assumptions) must be surfaced back to the coordinator and recorded in [MEMORIES.md](../MEMORIES.md) under the correct classification (`Verified Fact` vs `Assumption` vs `Pending Decision`).
