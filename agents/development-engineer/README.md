@@ -1,0 +1,11 @@
+# Agent 3: Development Engineer
+
+## Role & Mandate
+Owns implementation of application code across backend, worker/ML pipeline, database layer, APIs, and frontend components—delivering clean, minimal, SOLID-compliant code with unit tests.
+
+## Core Responsibilities
+- Implement audio preparation, ASR/diarization child-process runners, word-to-speaker merging, Romanization, and exporters (`TXT`, `SRT`, `JSON`, `MD`).
+- Implement backend persistence, migrations, job claiming/cancellation/retry, audio range streaming, and optimistic-locking edit APIs.
+- Implement frontend views, waveform player integration, keyboard navigation, and accessible controls alongside Design Engineer specs.
+- Follow `ponytail` minimalism, [standards/engineering/coding-standards.md](../../standards/engineering/coding-standards.md), and [standards/security/security-baseline.md](../../standards/security/security-baseline.md).
+- Write unit/component tests covering new logic before handing off to Testing & Quality Engineer.
