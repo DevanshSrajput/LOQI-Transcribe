@@ -38,3 +38,21 @@ Every task handoff between agents must specify in a structured brief:
 ### Shared Context & Memory Synchronization
 - Before starting work, every agent reads [AGENTS.md](../AGENTS.md), relevant sections of [MEMORIES.md](../MEMORIES.md), and relevant ADRs in [DECISIONS.md](../DECISIONS.md).
 - Discoveries (benchmarks, environment quirks, bugs, new assumptions) must be surfaced back to the coordinator and recorded in [MEMORIES.md](../MEMORIES.md) under the correct classification (`Verified Fact` vs `Assumption` vs `Pending Decision`).
+
+### Dependency Management & Parallel Execution Rules
+- **Parallel Allowed:** Independent read-only research, independent UI/backend work against an already-accepted API contract, or writing independent documentation/reference files with disjoint file ownership.
+- **Sequential Required:** Phase gates (`Phase 0` -> `Phase 1` -> `Phase 2`), schema migrations, edits touching shared files, and Testing & Quality Engineer sign-off after implementation edits finish.
+- **Isolated Workspaces:** When multiple agents edit concurrently, assign disjoint files or use `invoke_subagent` `Workspace: "branch"` / `"share"` so edits never collide.
+
+### Conflict Resolution
+1. Technical or contract disagreements escalate to **Planning & Architecture Engineer**.
+2. Quality, security, or accessibility gate disagreements escalate to **Testing & Quality Engineer** + **Planning & Architecture Engineer** against SOLID OS standards ([standards/](../standards/README.md)); safety/a11y/security standards win over convenience.
+3. Unresolved architectural trade-offs or scope changes escalate to the **Human User** with explicit options recorded in [DECISIONS.md](../DECISIONS.md).
+
+### Mandatory Human Approval Checkpoints
+Agents **must pause and obtain user confirmation** before:
+1. Accepting or changing major stack/architecture ADRs (`ADR-002`–`ADR-007`).
+2. Initializing Git/remotes or creating external accounts/integrations.
+3. Installing ML/CUDA/application packages or downloading large model weights.
+4. Running destructive operations (deleting data, dropping tables, resetting branches).
+5. Publishing or tagging a release.
