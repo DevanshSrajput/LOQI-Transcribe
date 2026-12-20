@@ -1,0 +1,52 @@
+"""SQLite connection management, numbered migrations, and worker queue primitives."""
+
+from __future__ import annotations
+
+import shutil
+import sqlite3
+from datetime import UTC, datetime
+from pathlib import Path
+
+MIGRATIONS_DIR = Path(__file__).resolve().parent / "migrations"
+MAX_JOB_ATTEMPTS = 3
+
+
+def utc_now_iso() -> str:
+    """Return current UTC timestamp in ISO-8601 format."""
+    return datetime.now(UTC).isoformat()
+
+
+def get_connection(db_path: Path) -> sqlite3.Connection:
+    """Open SQLite connection enforcing WAL mode and foreign key constraints."""
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(db_path), timeout=10.0, check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode = WAL;")
+    conn.execute("PRAGMA foreign_keys = ON;")
+    conn.execute("PRAGMA busy_timeout = 5000;")
+    return conn
+
+
+def apply_migrations(db_path: Path) -> int:
+    """Apply pending numbered .sql migrations tracked by PRAGMA user_version."""
+    conn = get_connection(db_path)
+    try:
+        current_version = int(conn.execute("PRAGMA user_version;").fetchone()[0])
+        sql_files = sorted(MIGRATIONS_DIR.glob("*.sql"))
+        for sql_file in sql_files:
+            prefix = sql_file.name.split("_", 1)[0]
+            if not prefix.isdigit():
+                continue
+            target_version = int(prefix)
+            if target_version <= current_version:
+                continue
+            script = sql_file.read_text(encoding="utf-8")
+            with conn:
+                conn.executescript(script)
+                conn.execute(f"PRAGMA user_version = {target_version};")
+            current_version = target_version
+        return current_version
+    finally:
+        conn.close()
+
+
