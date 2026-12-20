@@ -39,3 +39,26 @@ CREATE TABLE IF NOT EXISTS speakers (
   name          TEXT NOT NULL,
   UNIQUE (recording_id, label)
 );
+
+CREATE TABLE IF NOT EXISTS segments (
+  id             TEXT PRIMARY KEY,
+  recording_id   TEXT NOT NULL REFERENCES recordings(id) ON DELETE CASCADE,
+  speaker_id     TEXT NOT NULL REFERENCES speakers(id),
+  start_ms       INTEGER NOT NULL,
+  end_ms         INTEGER NOT NULL CHECK (end_ms >= start_ms),
+  text           TEXT NOT NULL,
+  text_roman     TEXT NOT NULL,
+  original_text  TEXT NOT NULL,
+  revision       INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_segments_order ON segments(recording_id, start_ms);
+
+CREATE TABLE IF NOT EXISTS words (
+  segment_id  TEXT NOT NULL REFERENCES segments(id) ON DELETE CASCADE,
+  position    INTEGER NOT NULL,
+  start_ms    INTEGER NOT NULL,
+  end_ms      INTEGER NOT NULL,
+  word        TEXT NOT NULL,
+  confidence  REAL,
+  PRIMARY KEY (segment_id, position)
+);
