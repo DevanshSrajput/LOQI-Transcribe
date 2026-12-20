@@ -50,3 +50,31 @@ def apply_migrations(db_path: Path) -> int:
         conn.close()
 
 
+def recover_stale_jobs(conn: sqlite3.Connection) -> tuple[int, int]:
+    """Reset interrupted running jobs on startup (or fail if >= MAX_JOB_ATTEMPTS)."""
+    now = utc_now_iso()
+    with conn:
+        failed_cur = conn.execute(
+            """
+            UPDATE jobs
+            SET status = 'failed',
+                error = 'Job failed after exceeding maximum restart attempts.',
+                finished_at = ?
+            WHERE status = 'running' AND attempts >= ?
+            """,
+            (now, MAX_JOB_ATTEMPTS),
+        )
+        requeued_cur = conn.execute(
+            """
+            UPDATE jobs
+            SET status = 'queued',
+                stage = NULL,
+                progress = NULL,
+                started_at = NULL
+            WHERE status = 'running' AND attempts < ?
+            """,
+            (MAX_JOB_ATTEMPTS,),
+        )
+    return requeued_cur.rowcount, failed_cur.rowcount
+
+
