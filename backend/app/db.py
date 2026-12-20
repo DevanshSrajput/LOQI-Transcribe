@@ -78,3 +78,39 @@ def recover_stale_jobs(conn: sqlite3.Connection) -> tuple[int, int]:
     return requeued_cur.rowcount, failed_cur.rowcount
 
 
+def claim_next_job(conn: sqlite3.Connection) -> sqlite3.Row | None:
+    """Atomically claim the oldest queued job using SQLite RETURNING."""
+    now = utc_now_iso()
+    with conn:
+        row = conn.execute(
+            """
+            UPDATE jobs
+            SET status = 'running',
+                started_at = ?,
+                attempts = attempts + 1
+            WHERE id = (
+                SELECT id FROM jobs
+                WHERE status = 'queued'
+                ORDER BY created_at ASC
+                LIMIT 1
+            )
+            RETURNING *
+            """,
+            (now,),
+        ).fetchone()
+    return row
+
+
+def cleanup_orphan_media(conn: sqlite3.Connection, media_root: Path) -> int:
+    """Remove media subfolders that have no corresponding recording row."""
+    if not media_root.is_dir():
+        return 0
+    existing_ids = {
+        row["id"] for row in conn.execute("SELECT id FROM recordings").fetchall()
+    }
+    removed = 0
+    for child in media_root.iterdir():
+        if child.is_dir() and child.name not in existing_ids:
+            shutil.rmtree(child, ignore_errors=True)
+            removed += 1
+    return removed
