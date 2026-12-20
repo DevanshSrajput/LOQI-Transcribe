@@ -44,3 +44,51 @@ def _extract_host_only(raw_host: str) -> str:
     return host.split(":", 1)[0]
 
 
+class HostAndAuthMiddleware(BaseHTTPMiddleware):
+    """Reject unknown Host headers and enforce optional LAN passcode."""
+
+    def __init__(self, app, settings: AppSettings) -> None:
+        super().__init__(app)
+        self.settings = settings
+
+    async def dispatch(self, request: Request, call_next):
+        raw_host = request.headers.get("host", "")
+        host_only = _extract_host_only(raw_host)
+
+        allowed_hosts = set(LOOPBACK_HOSTS)
+        if self.settings.allow_test_hosts:
+            allowed_hosts.add("testserver")
+        if self.settings.lan_mode and self.settings.host not in (LAN_BIND_ALL, ""):
+            allowed_hosts.add(self.settings.host.lower())
+
+        # In LAN mode bound to 0.0.0.0, allow LAN hostnames/IPs once passcode verifies;
+        # in local-only mode, strictly enforce loopback Host headers.
+        if not self.settings.lan_mode and host_only not in allowed_hosts:
+            return JSONResponse(
+                status_code=403,
+                content={
+                    "error": {
+                        "code": "invalid_host",
+                        "message": "Untrusted Host header rejected.",
+                    }
+                },
+            )
+
+        if self.settings.lan_mode and request.url.path.startswith("/api"):
+            supplied = (
+                request.headers.get("x-passcode")
+                or request.query_params.get("passcode")
+                or ""
+            )
+            if not hmac.compare_digest(supplied, self.settings.lan_passcode):
+                return JSONResponse(
+                    status_code=401,
+                    content={
+                        "error": {
+                            "code": "unauthorized",
+                            "message": "Valid LAN passcode required.",
+                        }
+                    },
+                )
+
+        return await call_next(request)
