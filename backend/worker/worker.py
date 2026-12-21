@@ -217,3 +217,43 @@ def process_one_job(
         conn.close()
 
 
+def run_worker_loop(
+    settings: AppSettings | None = None,
+    *,
+    poll_interval_s: float = 1.5,
+    pipeline_fn: PipelineCallable = run_transcription_pipeline,
+) -> None:
+    """Run startup recovery and continuously poll for queued jobs."""
+    cfg = settings or load_settings()
+    if cfg.offline:
+        os.environ["HF_HUB_OFFLINE"] = "1"
+    os.environ["PYANNOTE_METRICS_ENABLED"] = "0"
+
+    apply_migrations(cfg.db_path)
+    conn = get_connection(cfg.db_path)
+    try:
+        requeued, failed = recover_stale_jobs(conn)
+        cleaned = cleanup_orphan_media(conn, cfg.media_dir)
+        logger.info(
+            "Worker startup recovery: requeued=%d failed_max_attempts=%d orphan_dirs=%d",
+            requeued,
+            failed,
+            cleaned,
+        )
+    finally:
+        conn.close()
+
+    running = True
+
+    def _handle_stop(_signum, _frame) -> None:
+        nonlocal running
+        running = False
+
+    signal.signal(signal.SIGINT, _handle_stop)
+    signal.signal(signal.SIGTERM, _handle_stop)
+
+    while running:
+        write_heartbeat(cfg.heartbeat_path)
+        did_work = process_one_job(cfg, pipeline_fn=pipeline_fn)
+        if not did_work:
+            time.sleep(poll_interval_s)
