@@ -430,3 +430,170 @@ def create_app(
             },
         )
 
+    @app.get("/api/recordings/{recording_id}/transcript")
+    def get_transcript(recording_id: str) -> dict:
+        conn = get_connection(cfg.db_path)
+        try:
+            rec = conn.execute(
+                "SELECT id FROM recordings WHERE id = ?", (recording_id,)
+            ).fetchone()
+            if rec is None:
+                raise ApiError(404, "not_found", "Recording not found.")
+            speakers, segments = _load_transcript_parts(conn, recording_id)
+            return {
+                "recording_id": recording_id,
+                "speakers": [{"id": s.id, "name": s.name} for s in speakers],
+                "segments": [
+                    {
+                        "id": seg.id,
+                        "speaker_id": seg.speaker_id,
+                        "start_ms": seg.start_ms,
+                        "end_ms": seg.end_ms,
+                        "text": seg.text,
+                        "text_roman": seg.text_roman,
+                        "revision": seg.revision,
+                    }
+                    for seg in segments
+                ],
+            }
+        finally:
+            conn.close()
+
+    @app.post("/api/recordings/{recording_id}/cancel", status_code=202)
+    def cancel_recording(recording_id: str) -> dict:
+        conn = get_connection(cfg.db_path)
+        try:
+            job = conn.execute(
+                """
+                SELECT * FROM jobs
+                WHERE recording_id = ? AND status IN ('queued', 'running')
+                ORDER BY created_at DESC
+                LIMIT 1
+                """,
+                (recording_id,),
+            ).fetchone()
+            if job is None:
+                raise ApiError(409, "no_active_job", "No active job to cancel.")
+            now = utc_now_iso()
+            with conn:
+                if job["status"] == "queued":
+                    conn.execute(
+                        """
+                        UPDATE jobs
+                        SET status = 'cancelled', cancel_requested = 1, finished_at = ?
+                        WHERE id = ?
+                        """,
+                        (now, job["id"]),
+                    )
+                else:
+                    conn.execute(
+                        "UPDATE jobs SET cancel_requested = 1 WHERE id = ?",
+                        (job["id"],),
+                    )
+            return {"status": "accepted", "job_id": job["id"]}
+        finally:
+            conn.close()
+
+    @app.post("/api/recordings/{recording_id}/retry", status_code=202)
+    def retry_recording(recording_id: str) -> dict:
+        conn = get_connection(cfg.db_path)
+        try:
+            rec = conn.execute(
+                "SELECT id FROM recordings WHERE id = ?", (recording_id,)
+            ).fetchone()
+            if rec is None:
+                raise ApiError(404, "not_found", "Recording not found.")
+            latest = conn.execute(
+                """
+                SELECT * FROM jobs
+                WHERE recording_id = ?
+                ORDER BY created_at DESC
+                LIMIT 1
+                """,
+                (recording_id,),
+            ).fetchone()
+            if latest is None or latest["status"] not in ("failed", "cancelled"):
+                raise ApiError(
+                    409,
+                    "retry_not_allowed",
+                    "Only failed or cancelled jobs can be retried.",
+                )
+            job_id = new_id("j")
+            now = utc_now_iso()
+            with conn:
+                conn.execute(
+                    """
+                    INSERT INTO jobs (id, recording_id, status, asr_model, created_at)
+                    VALUES (?, ?, 'queued', ?, ?)
+                    """,
+                    (job_id, recording_id, cfg.asr_model, now),
+                )
+            return {"status": "accepted", "job_id": job_id}
+        finally:
+            conn.close()
+
+    @app.patch("/api/segments/{segment_id}")
+    def patch_segment(segment_id: str, body: PatchSegmentBody) -> dict:
+        conn = get_connection(cfg.db_path)
+        try:
+            seg = conn.execute(
+                "SELECT * FROM segments WHERE id = ?", (segment_id,)
+            ).fetchone()
+            if seg is None:
+                raise ApiError(404, "not_found", "Segment not found.")
+            if seg["revision"] != body.revision:
+                raise ApiError(
+                    409,
+                    "stale_revision",
+                    "This line changed elsewhere. Reload it before saving.",
+                )
+
+            rec_id = seg["recording_id"]
+            next_text = body.text if body.text is not None else seg["text"]
+            next_roman = (
+                romanize_text(next_text) if body.text is not None else seg["text_roman"]
+            )
+            next_speaker_id = seg["speaker_id"]
+
+            with conn:
+                if body.new_speaker is not None and body.new_speaker.strip():
+                    new_name = body.new_speaker.strip()
+                    next_speaker_id = new_id("s")
+                    conn.execute(
+                        """
+                        INSERT INTO speakers (id, recording_id, label, name)
+                        VALUES (?, ?, ?, ?)
+                        """,
+                        (next_speaker_id, rec_id, f"CUSTOM_{next_speaker_id}", new_name),
+                    )
+                elif body.speaker_id is not None:
+                    spk = conn.execute(
+                        "SELECT id, recording_id FROM speakers WHERE id = ?",
+                        (body.speaker_id,),
+                    ).fetchone()
+                    if spk is None or spk["recording_id"] != rec_id:
+                        raise ApiError(
+                            400,
+                            "invalid_speaker",
+                            "Target speaker must belong to the same recording.",
+                        )
+                    next_speaker_id = spk["id"]
+
+                cur = conn.execute(
+                    """
+                    UPDATE segments
+                    SET text = ?, text_roman = ?, speaker_id = ?, revision = revision + 1
+                    WHERE id = ? AND revision = ?
+                    """,
+                    (next_text, next_roman, next_speaker_id, segment_id, body.revision),
+                )
+                if cur.rowcount == 0:
+                    raise ApiError(409, "stale_revision", "Segment revision conflict.")
+
+            updated = conn.execute(
+                "SELECT * FROM segments WHERE id = ?", (segment_id,)
+            ).fetchone()
+            return dict(updated)
+        finally:
+            conn.close()
+
