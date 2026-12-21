@@ -597,3 +597,189 @@ def create_app(
         finally:
             conn.close()
 
+    @app.patch("/api/speakers/{speaker_id}")
+    def patch_speaker(speaker_id: str, body: PatchSpeakerBody) -> dict:
+        clean_name = body.name.strip()
+        if not clean_name:
+            raise ApiError(400, "invalid_name", "Speaker name cannot be empty.")
+        conn = get_connection(cfg.db_path)
+        try:
+            with conn:
+                cur = conn.execute(
+                    "UPDATE speakers SET name = ? WHERE id = ?",
+                    (clean_name, speaker_id),
+                )
+                if cur.rowcount == 0:
+                    raise ApiError(404, "not_found", "Speaker not found.")
+            row = conn.execute(
+                "SELECT id, recording_id, label, name FROM speakers WHERE id = ?",
+                (speaker_id,),
+            ).fetchone()
+            return dict(row)
+        finally:
+            conn.close()
+
+    @app.patch("/api/recordings/{recording_id}/speakers")
+    def batch_patch_speakers(recording_id: str, body: BatchPatchSpeakersBody) -> dict:
+        conn = get_connection(cfg.db_path)
+        try:
+            rec = conn.execute(
+                "SELECT id FROM recordings WHERE id = ?", (recording_id,)
+            ).fetchone()
+            if rec is None:
+                raise ApiError(404, "not_found", "Recording not found.")
+
+            existing_ids = {
+                row["id"]
+                for row in conn.execute(
+                    "SELECT id FROM speakers WHERE recording_id = ?",
+                    (recording_id,),
+                ).fetchall()
+            }
+            updates: list[tuple[str, str]] = []
+            for item in body.speakers:
+                clean_name = item.name.strip()
+                if not clean_name:
+                    raise ApiError(400, "invalid_name", "Speaker name cannot be empty.")
+                if item.id not in existing_ids:
+                    raise ApiError(
+                        400,
+                        "invalid_speaker",
+                        "All speakers must belong to this recording.",
+                    )
+                updates.append((clean_name, item.id))
+
+            with conn:
+                conn.executemany(
+                    "UPDATE speakers SET name = ? WHERE id = ?",
+                    updates,
+                )
+
+            rows = conn.execute(
+                "SELECT id, name FROM speakers WHERE recording_id = ? ORDER BY rowid ASC",
+                (recording_id,),
+            ).fetchall()
+            return {
+                "recording_id": recording_id,
+                "speakers": [{"id": r["id"], "name": r["name"]} for r in rows],
+            }
+        finally:
+            conn.close()
+
+    @app.post("/api/speakers/{speaker_id}/merge")
+    def merge_speaker(speaker_id: str, body: MergeSpeakerBody) -> dict:
+        if speaker_id == body.into_id:
+            raise ApiError(400, "invalid_merge", "Cannot merge a speaker into itself.")
+        conn = get_connection(cfg.db_path)
+        try:
+            src = conn.execute(
+                "SELECT * FROM speakers WHERE id = ?", (speaker_id,)
+            ).fetchone()
+            dst = conn.execute(
+                "SELECT * FROM speakers WHERE id = ?", (body.into_id,)
+            ).fetchone()
+            if src is None or dst is None:
+                raise ApiError(404, "not_found", "Speaker not found.")
+            if src["recording_id"] != dst["recording_id"]:
+                raise ApiError(
+                    400,
+                    "cross_recording_merge",
+                    "Both speakers must belong to the same recording.",
+                )
+
+            rec_id = src["recording_id"]
+            with conn:
+                conn.execute(
+                    """
+                    UPDATE segments
+                    SET speaker_id = ?, revision = revision + 1
+                    WHERE recording_id = ? AND speaker_id = ?
+                    """,
+                    (dst["id"], rec_id, src["id"]),
+                )
+                conn.execute("DELETE FROM speakers WHERE id = ?", (src["id"],))
+
+            speakers, segments = _load_transcript_parts(conn, rec_id)
+            return {
+                "recording_id": rec_id,
+                "speakers": [{"id": s.id, "name": s.name} for s in speakers],
+                "segments": [
+                    {
+                        "id": seg.id,
+                        "speaker_id": seg.speaker_id,
+                        "start_ms": seg.start_ms,
+                        "end_ms": seg.end_ms,
+                        "text": seg.text,
+                        "text_roman": seg.text_roman,
+                        "revision": seg.revision,
+                    }
+                    for seg in segments
+                ],
+            }
+        finally:
+            conn.close()
+
+    @app.get("/api/recordings/{recording_id}/export")
+    def export_recording(
+        recording_id: str,
+        fmt: Annotated[ExportFormat, Query(alias="format")] = "txt",
+        script: Annotated[ScriptMode, Query()] = "mixed",
+    ) -> Response:
+        conn = get_connection(cfg.db_path)
+        try:
+            rec = conn.execute(
+                "SELECT * FROM recordings WHERE id = ?", (recording_id,)
+            ).fetchone()
+            if rec is None:
+                raise ApiError(404, "not_found", "Recording not found.")
+            speakers, segments = _load_transcript_parts(
+                conn, recording_id, include_words=(fmt in ("srt", "json"))
+            )
+            content, media_type, ext = render_export(
+                fmt,
+                title=rec["title"],
+                created_at=rec["created_at"],
+                duration_ms=rec["duration_ms"],
+                recording_meta=dict(rec),
+                speakers=speakers,
+                segments=segments,
+                script=script,
+            )
+            safe_slug = re.sub(r"[^A-Za-z0-9._-]+", "_", rec["title"]).strip("_") or rec["id"]
+            return Response(
+                content=content,
+                media_type=media_type,
+                headers={
+                    "Content-Disposition": f'attachment; filename="{safe_slug}.{ext}"'
+                },
+            )
+        finally:
+            conn.close()
+
+    @app.get("/api/health")
+    def health() -> dict:
+        return get_health_status(cfg.heartbeat_path, cfg.asr_model)
+
+    dist_dir = frontend_dist_dir or (Path(__file__).resolve().parents[2] / "frontend" / "dist")
+    if dist_dir.is_dir():
+        assets_dir = dist_dir / "assets"
+        if assets_dir.is_dir():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+        fonts_dir = dist_dir / "fonts"
+        if fonts_dir.is_dir():
+            app.mount("/fonts", StaticFiles(directory=str(fonts_dir)), name="fonts")
+
+        @app.get("/{full_path:path}")
+        def serve_spa(full_path: str):
+            if full_path.startswith("api"):
+                raise ApiError(404, "not_found", "API route not found.")
+            candidate = dist_dir / full_path
+            if full_path and candidate.is_file():
+                return FileResponse(candidate)
+            return FileResponse(dist_dir / "index.html")
+
+    return app
+
+
+def create_default_app() -> FastAPI:
+    return create_app()
