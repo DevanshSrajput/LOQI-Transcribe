@@ -114,3 +114,106 @@ def _persist_transcript_transaction(
         )
 
 
+def process_one_job(
+    settings: AppSettings,
+    *,
+    pipeline_fn: PipelineCallable = run_transcription_pipeline,
+) -> bool:
+    """Claim and process a single queued job. Return True if a job was processed."""
+    conn = get_connection(settings.db_path)
+    try:
+        job = claim_next_job(conn)
+        if job is None:
+            return False
+
+        job_id = job["id"]
+        recording_id = job["recording_id"]
+        rec = conn.execute(
+            "SELECT * FROM recordings WHERE id = ?", (recording_id,)
+        ).fetchone()
+        if rec is None:
+            with conn:
+                conn.execute(
+                    "UPDATE jobs SET status = 'failed', error = ?, finished_at = ? WHERE id = ?",
+                    ("Recording metadata missing.", utc_now_iso(), job_id),
+                )
+            return True
+
+        work_dir = resolve_within(settings.media_dir, recording_id)
+        source_path = resolve_within(work_dir, f"source.{rec['ext']}")
+        lang_mode: LanguageMode = rec["language_mode"]
+
+        def on_stage(stage: str, progress: float | None) -> None:
+            write_heartbeat(settings.heartbeat_path)
+            with conn:
+                conn.execute(
+                    "UPDATE jobs SET stage = ?, progress = ? WHERE id = ?",
+                    (stage, progress, job_id),
+                )
+
+        def is_cancelled() -> bool:
+            write_heartbeat(settings.heartbeat_path)
+            row = conn.execute(
+                "SELECT cancel_requested FROM jobs WHERE id = ?", (job_id,)
+            ).fetchone()
+            return bool(row and row["cancel_requested"])
+
+        try:
+            custom_names: list[str] = []
+            raw_sn = rec["speaker_names_json"] if "speaker_names_json" in rec.keys() else None
+            if raw_sn:
+                try:
+                    loaded = json.loads(raw_sn)
+                    if isinstance(loaded, list):
+                        custom_names = [str(x).strip() for x in loaded if str(x).strip()]
+                except ValueError:
+                    pass
+
+            result = pipeline_fn(
+                source_path,
+                work_dir,
+                language_mode=lang_mode,
+                min_speakers=rec["min_speakers"],
+                max_speakers=rec["max_speakers"],
+                asr_model=job["asr_model"] or settings.asr_model,
+                batch_size=settings.asr_batch_size,
+                on_stage=on_stage,
+                is_cancelled=is_cancelled,
+            )
+            if custom_names:
+                result.speakers, result.segments = apply_speaker_names(
+                    result.speakers,
+                    result.segments,
+                    positional_names=custom_names,
+                )
+            _persist_transcript_transaction(
+                conn,
+                recording_id=recording_id,
+                job_id=job_id,
+                result=result,
+            )
+        except JobCancelledError:
+            with conn:
+                conn.execute(
+                    "UPDATE jobs SET status = 'cancelled', finished_at = ? WHERE id = ?",
+                    (utc_now_iso(), job_id),
+                )
+        except PipelineError as exc:
+            logger.warning("Job %s failed (%s): %s", job_id, exc.code, exc.message)
+            with conn:
+                conn.execute(
+                    "UPDATE jobs SET status = 'failed', error = ?, finished_at = ? WHERE id = ?",
+                    (exc.message, utc_now_iso(), job_id),
+                )
+        except Exception as exc:
+            logger.exception("Unexpected worker error on job %s", job_id)
+            with conn:
+                conn.execute(
+                    "UPDATE jobs SET status = 'failed', error = ?, finished_at = ? WHERE id = ?",
+                    (f"Processing failed: {exc}", utc_now_iso(), job_id),
+                )
+        return True
+    finally:
+        conn.close()
+
+
