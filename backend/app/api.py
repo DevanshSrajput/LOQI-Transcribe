@@ -200,3 +200,233 @@ def create_app(
     async def handle_http_exception(_req: Request, exc: HTTPException) -> JSONResponse:
         return _error_response(exc.status_code, "http_error", str(exc.detail))
 
+    @app.post("/api/recordings", status_code=201)
+    async def create_recording(
+        file: UploadFile = File(...),  # noqa: B008
+        title: str | None = Form(default=None),
+        language_mode: Literal["auto", "hi", "en", "hinglish"] = Form(default="auto"),
+        min_speakers: int | None = Form(default=None),
+        max_speakers: int | None = Form(default=None),
+        speaker_names: str | None = Form(default=None),
+    ) -> dict:
+        ext = safe_extension(file.filename or "")
+        if ext is None:
+            raise ApiError(
+                400,
+                "unsupported_format",
+                "Unsupported file type. Allowed: mp3, wav, m4a, aac, ogg, opus, flac, mp4, webm.",
+            )
+        if min_speakers is not None and min_speakers < 1:
+            raise ApiError(400, "invalid_speakers", "min_speakers must be >= 1.")
+        if (
+            min_speakers is not None
+            and max_speakers is not None
+            and max_speakers < min_speakers
+        ):
+            raise ApiError(400, "invalid_speakers", "max_speakers must be >= min_speakers.")
+
+        rec_id = new_id("r")
+        job_id = new_id("j")
+        media_folder = resolve_within(cfg.media_dir, rec_id)
+        media_folder.mkdir(parents=True, exist_ok=True)
+        dest_path = resolve_within(media_folder, f"source{ext}")
+
+        total_bytes = 0
+        try:
+            with dest_path.open("wb") as out:
+                while chunk := await file.read(1024 * 1024):
+                    total_bytes += len(chunk)
+                    if total_bytes > MAX_FILE_BYTES:
+                        raise ApiError(413, "file_too_large", "File exceeds the 2 GB limit.")
+                    out.write(chunk)
+        except Exception:
+            shutil.rmtree(media_folder, ignore_errors=True)
+            raise
+        finally:
+            await file.close()
+
+        if total_bytes == 0:
+            shutil.rmtree(media_folder, ignore_errors=True)
+            raise ApiError(400, "empty_file", "Uploaded file is empty.")
+
+        clean_title = (title or Path(file.filename or "Untitled").stem).strip() or "Untitled"
+        original_name = Path(file.filename or f"upload{ext}").name
+        now = utc_now_iso()
+
+        parsed_speaker_names: list[str] = []
+        if speaker_names and speaker_names.strip():
+            raw_sn = speaker_names.strip()
+            if raw_sn.startswith("["):
+                try:
+                    loaded = json.loads(raw_sn)
+                    if isinstance(loaded, list):
+                        parsed_speaker_names = [str(x).strip() for x in loaded if str(x).strip()]
+                except json.JSONDecodeError:
+                    parsed_speaker_names = parse_speaker_names(raw_sn)
+            else:
+                parsed_speaker_names = parse_speaker_names(raw_sn)
+        speaker_names_json = (
+            json.dumps(parsed_speaker_names, ensure_ascii=False)
+            if parsed_speaker_names
+            else None
+        )
+
+        conn = get_connection(cfg.db_path)
+        try:
+            with conn:
+                conn.execute(
+                    """
+                    INSERT INTO recordings (
+                        id, title, original_name, ext, size_bytes,
+                        language_mode, min_speakers, max_speakers,
+                        speaker_names_json, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        rec_id,
+                        clean_title,
+                        original_name,
+                        ext.lstrip("."),
+                        total_bytes,
+                        language_mode,
+                        min_speakers,
+                        max_speakers,
+                        speaker_names_json,
+                        now,
+                    ),
+                )
+                conn.execute(
+                    """
+                    INSERT INTO jobs (id, recording_id, status, asr_model, created_at)
+                    VALUES (?, ?, 'queued', ?, ?)
+                    """,
+                    (job_id, rec_id, cfg.asr_model, now),
+                )
+            rec = conn.execute("SELECT * FROM recordings WHERE id = ?", (rec_id,)).fetchone()
+            return _row_to_recording_payload(conn, rec)
+        finally:
+            conn.close()
+
+    @app.get("/api/recordings")
+    def list_recordings() -> list[dict]:
+        conn = get_connection(cfg.db_path)
+        try:
+            rows = conn.execute(
+                "SELECT * FROM recordings ORDER BY created_at DESC"
+            ).fetchall()
+            return [_row_to_recording_payload(conn, r) for r in rows]
+        finally:
+            conn.close()
+
+    @app.get("/api/recordings/{recording_id}")
+    def get_recording(recording_id: str) -> dict:
+        conn = get_connection(cfg.db_path)
+        try:
+            row = conn.execute(
+                "SELECT * FROM recordings WHERE id = ?", (recording_id,)
+            ).fetchone()
+            if row is None:
+                raise ApiError(404, "not_found", "Recording not found.")
+            return _row_to_recording_payload(conn, row)
+        finally:
+            conn.close()
+
+    @app.delete("/api/recordings/{recording_id}", status_code=204)
+    def delete_recording(recording_id: str) -> Response:
+        conn = get_connection(cfg.db_path)
+        try:
+            row = conn.execute(
+                "SELECT id FROM recordings WHERE id = ?", (recording_id,)
+            ).fetchone()
+            if row is None:
+                raise ApiError(404, "not_found", "Recording not found.")
+            active = conn.execute(
+                """
+                SELECT id FROM jobs
+                WHERE recording_id = ? AND status IN ('queued', 'running')
+                """,
+                (recording_id,),
+            ).fetchone()
+            if active is not None:
+                raise ApiError(
+                    409,
+                    "job_active",
+                    "Cancel the active job before deleting this recording.",
+                )
+            with conn:
+                conn.execute("DELETE FROM recordings WHERE id = ?", (recording_id,))
+        finally:
+            conn.close()
+
+        media_folder = resolve_within(cfg.media_dir, recording_id)
+        shutil.rmtree(media_folder, ignore_errors=True)
+        return Response(status_code=204)
+
+    @app.get("/api/recordings/{recording_id}/audio")
+    def stream_audio(recording_id: str, request: Request) -> Response:
+        conn = get_connection(cfg.db_path)
+        try:
+            row = conn.execute(
+                "SELECT id, ext FROM recordings WHERE id = ?", (recording_id,)
+            ).fetchone()
+            if row is None:
+                raise ApiError(404, "not_found", "Recording not found.")
+            ext = row["ext"]
+        finally:
+            conn.close()
+
+        media_folder = resolve_within(cfg.media_dir, recording_id)
+        play_path = resolve_within(media_folder, "play.m4a")
+        media_type = "audio/mp4"
+        if not play_path.is_file():
+            play_path = resolve_within(media_folder, f"source.{ext}")
+            media_type = "application/octet-stream"
+        if not play_path.is_file():
+            raise ApiError(404, "audio_missing", "Audio file is not available on disk.")
+
+        file_size = play_path.stat().st_size
+        range_header = request.headers.get("range")
+        if not range_header:
+            return FileResponse(
+                path=play_path,
+                media_type=media_type,
+                headers={"Accept-Ranges": "bytes"},
+            )
+
+        match = _RANGE_RE.fullmatch(range_header.strip())
+        if not match:
+            raise ApiError(416, "invalid_range", "Malformed Range header.")
+        start_s, end_s = match.groups()
+        start = int(start_s) if start_s else 0
+        end = int(end_s) if end_s else file_size - 1
+        end = min(end, file_size - 1)
+        if start < 0 or start > end or start >= file_size:
+            return Response(
+                status_code=416,
+                headers={"Content-Range": f"bytes */{file_size}"},
+            )
+
+        length = end - start + 1
+
+        def iter_range() -> Iterator[bytes]:
+            with play_path.open("rb") as fh:
+                fh.seek(start)
+                remaining = length
+                while remaining > 0:
+                    chunk = fh.read(min(65536, remaining))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+                    yield chunk
+
+        return StreamingResponse(
+            iter_range(),
+            status_code=206,
+            media_type=media_type,
+            headers={
+                "Content-Range": f"bytes {start}-{end}/{file_size}",
+                "Accept-Ranges": "bytes",
+                "Content-Length": str(length),
+            },
+        )
+
