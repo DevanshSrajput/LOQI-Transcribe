@@ -214,3 +214,135 @@ def test_full_api_and_worker_lifecycle(tmp_path: Path) -> None:
         assert client.get(f"/api/recordings/{rec_id}").status_code == 404
 
 
+def test_cancel_retry_crash_recovery_and_orphan_cleanup(tmp_path: Path) -> None:
+    cfg = _make_settings(tmp_path)
+    app = create_app(cfg, frontend_dist_dir=tmp_path / "no_dist")
+
+    with TestClient(app) as client:
+        r1 = client.post(
+            "/api/recordings",
+            files={"file": ("a.mp3", b"audio-a", "audio/mpeg")},
+        ).json()
+        r2 = client.post(
+            "/api/recordings",
+            files={"file": ("b.mp3", b"audio-b", "audio/mpeg")},
+        ).json()
+
+        # Cross-recording speaker check
+        def fail_pipeline(*args, **kwargs):
+            raise PipelineError("unreadable_file", "Corrupt file")
+
+        # Cancel r1 while queued, then retry it
+        c1 = client.post(f"/api/recordings/{r1['id']}/cancel")
+        assert c1.status_code == 202
+        assert client.get(f"/api/recordings/{r1['id']}").json()["job"]["status"] == "cancelled"
+
+        # Process r2 with failing pipeline -> failed -> retry
+        assert process_one_job(cfg, pipeline_fn=fail_pipeline) is True
+        assert client.get(f"/api/recordings/{r2['id']}").json()["job"]["status"] == "failed"
+
+        ret = client.post(f"/api/recordings/{r2['id']}/retry")
+        assert ret.status_code == 202
+        assert client.get(f"/api/recordings/{r2['id']}").json()["job"]["status"] == "queued"
+
+        # Simulate mid-run cancellation during pipeline
+        def cancelled_pipeline(*args, **kwargs):
+            raise JobCancelledError("cancelled")
+
+        assert process_one_job(cfg, pipeline_fn=cancelled_pipeline) is True
+        assert client.get(f"/api/recordings/{r2['id']}").json()["job"]["status"] == "cancelled"
+
+    # Restart recovery & orphan cleanup
+    apply_migrations(cfg.db_path)
+    orphan_dir = cfg.media_dir / "r_orphan_123"
+    orphan_dir.mkdir(parents=True, exist_ok=True)
+    conn = get_connection(cfg.db_path)
+    try:
+        with conn:
+            conn.execute(
+                "INSERT INTO jobs (id, recording_id, status, attempts, created_at) "
+                "VALUES ('j_stale_1', ?, 'running', 1, '2026-01-01T00:00:00Z')",
+                (r1["id"],),
+            )
+            conn.execute(
+                "INSERT INTO jobs (id, recording_id, status, attempts, created_at) "
+                "VALUES ('j_stale_max', ?, 'running', 3, '2026-01-01T00:00:01Z')",
+                (r2["id"],),
+            )
+        requeued, failed = recover_stale_jobs(conn)
+        assert requeued == 1
+        assert failed == 1
+        removed = cleanup_orphan_media(conn, cfg.media_dir)
+        assert removed == 1
+        assert not orphan_dir.exists()
+    finally:
+        conn.close()
+
+
+def test_security_host_header_and_lan_passcode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("LAN_MODE", "1")
+    monkeypatch.setenv("LAN_PASSCODE", "")
+    with pytest.raises(ValueError, match="LAN_PASSCODE"):
+        load_settings()
+
+    monkeypatch.delenv("LAN_MODE", raising=False)
+    monkeypatch.delenv("LAN_PASSCODE", raising=False)
+
+    # Local mode rejects untrusted Host header
+    local_cfg = _make_settings(tmp_path, allow_test_hosts=False)
+    local_app = create_app(local_cfg, frontend_dist_dir=tmp_path / "no_dist")
+    with TestClient(local_app) as client:
+        bad_host = client.get("/api/health", headers={"Host": "evil.example.com"})
+        assert bad_host.status_code == 403
+        ok_host = client.get("/api/health", headers={"Host": "127.0.0.1:8000"})
+        assert ok_host.status_code == 200
+
+    # LAN mode requires valid passcode
+    lan_cfg = _make_settings(tmp_path, lan_mode=True, lan_passcode="secret-42", host=LAN_BIND_ALL)
+    lan_app = create_app(lan_cfg, frontend_dist_dir=tmp_path / "no_dist")
+    with TestClient(lan_app) as client:
+        unauth = client.get("/api/health")
+        assert unauth.status_code == 401
+        auth = client.get("/api/health", headers={"X-Passcode": "secret-42"})
+        assert auth.status_code == 200
+
+
+def test_upload_custom_speaker_names_and_batch_rename(tmp_path: Path) -> None:
+    cfg = _make_settings(tmp_path)
+    app = create_app(cfg, frontend_dist_dir=tmp_path / "no_dist")
+
+    with TestClient(app) as client:
+        up = client.post(
+            "/api/recordings",
+            files={"file": ("sales.mp3", b"fake-audio", "audio/mpeg")},
+            data={"title": "Sales Call", "speaker_names": "SalesPerson, Customer"},
+        )
+        assert up.status_code == 201
+        rec_id = up.json()["id"]
+
+        assert process_one_job(cfg, pipeline_fn=_fake_pipeline_success) is True
+        tr = client.get(f"/api/recordings/{rec_id}/transcript").json()
+        assert [s["name"] for s in tr["speakers"]] == ["SalesPerson", "Customer"]
+
+        # Bulk rename (swap Customer <-> SalesPerson)
+        s1_id = tr["speakers"][0]["id"]
+        s2_id = tr["speakers"][1]["id"]
+        batch = client.patch(
+            f"/api/recordings/{rec_id}/speakers",
+            json={
+                "speakers": [
+                    {"id": s1_id, "name": "Customer"},
+                    {"id": s2_id, "name": "SalesPerson"},
+                ]
+            },
+        )
+        assert batch.status_code == 200
+        assert [s["name"] for s in batch.json()["speakers"]] == ["Customer", "SalesPerson"]
+
+        bad = client.patch(
+            f"/api/recordings/{rec_id}/speakers",
+            json={"speakers": [{"id": "s_other", "name": "Nope"}]},
+        )
+        assert bad.status_code == 400
