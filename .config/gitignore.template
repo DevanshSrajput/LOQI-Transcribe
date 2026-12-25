@@ -1,0 +1,25 @@
+# Copy to .gitignore upon git initialization (ADR-007)
+
+# Secrets & local environment
+.env
+.env.*
+!.config/env.example
+
+# Runtime application data, SQLite DBs, and media uploads
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Audio, video & benchmark media (keep test recordings out of git)
+*.aac
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.opus
+*.flac
+*.mp4
+*.webm
+audio/
+bench/audio/
