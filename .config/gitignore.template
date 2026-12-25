@@ -23,3 +23,24 @@ data/
 *.webm
 audio/
 bench/audio/
+
+# Model weights & caches
+models/
+.cache/
+huggingface/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / Frontend
+node_modules/
+dist/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
