@@ -1,0 +1,5 @@
+[project]
+name = "loqi-transcribe"
+version = "0.1.0"
+description = "Local-first Hindi, English, and Hinglish audio transcriber with speaker diarization"
+readme = "README.md"
