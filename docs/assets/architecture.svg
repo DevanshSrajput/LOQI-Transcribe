@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280" role="img" aria-labelledby="archTitle archDesc">
+  <title id="archTitle">LOQI-Transcribe Local Architecture</title>
+  <desc id="archDesc">Browser UI communicates with FastAPI and SQLite WAL; background worker executes ffmpeg, faster-whisper, and pyannote in isolated child processes</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="280" rx="16" fill="#0f172a"/>
+  <rect x="1" y="1" width="958" height="278" rx="15" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Step 1: Browser UI -->
+  <rect x="32" y="48" width="185" height="176" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="124" y="78" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#38bdf8">Browser UI</text>
+  <text x="124" y="104" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">React + TypeScript</text>
+  <text x="124" y="124" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">wavesurfer.js Player</text>
+  <text x="124" y="144" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">Mixed / Roman Toggle</text>
+  <text x="124" y="164" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">Speaker Presets</text>
+  <text x="124" y="198" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#94a3b8">Offline Noto Sans</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="217" y1="136" x2="263" y2="136" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="240" y="124" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#93c5fd">HTTP / 206</text>
+
+  <!-- Step 2: FastAPI + SQLite -->
+  <rect x="268" y="48" width="195" height="176" rx="12" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="365" y="78" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#60a5fa">FastAPI + SQLite</text>
+  <text x="365" y="104" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">127.0.0.1:8000</text>
+  <text x="365" y="124" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">SQLite WAL Queue</text>
+  <text x="365" y="144" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">Range Audio Stream</text>
+  <text x="365" y="164" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">Revision-Safe Edits</text>
+  <text x="365" y="198" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#94a3b8">Never loads ML weights</text>
