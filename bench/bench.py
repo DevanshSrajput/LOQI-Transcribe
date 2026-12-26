@@ -92,3 +92,107 @@ def compute_start_timing_accuracy(
     return matched / len(ref_starts_ms)
 
 
+def evaluate_clip_metrics(
+    ref_text: str,
+    hyp_text: str,
+    *,
+    ref_rttm: Path | None = None,
+    hyp_turns: list[Turn] | None = None,
+    ref_starts_ms: list[int] | None = None,
+    hyp_starts_ms: list[int] | None = None,
+) -> dict[str, float | None]:
+    """Compute WER (as written + romanized), DER (0.25s collar), and timing accuracy."""
+    wer_written = float(wer(ref_text, hyp_text))
+    wer_roman = float(wer(romanize_text(ref_text), romanize_text(hyp_text)))
+
+    der_val: float | None = None
+    if ref_rttm is not None and hyp_turns is not None:
+        metric = DiarizationErrorRate(collar=0.25, skip_overlap=False)
+        der_val = float(metric(load_rttm(ref_rttm), turns_to_annotation(hyp_turns)))
+
+    timing_ok: float | None = None
+    if ref_starts_ms is not None and hyp_starts_ms is not None:
+        timing_ok = compute_start_timing_accuracy(ref_starts_ms, hyp_starts_ms)
+
+    return {
+        "wer_written": round(wer_written, 4),
+        "wer_romanized": round(wer_roman, 4),
+        "der": round(der_val, 4) if der_val is not None else None,
+        "start_within_0_5s": round(timing_ok, 4) if timing_ok is not None else None,
+    }
+
+
+def run_benchmark(
+    clips_dir: Path, refs_dir: Path, setup_names: list[str], out_json: Path
+) -> list[dict]:
+    """Run selected ASR setups against reference clips and save report."""
+    audio_files = sorted(
+        p
+        for p in clips_dir.iterdir()
+        if p.is_file() and p.suffix.lower() in {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}
+    )
+    if not audio_files:
+        raise FileNotFoundError(f"No audio clips found in {clips_dir}")
+
+    report: list[dict] = []
+    work_root = clips_dir.parent / "_bench_work"
+    for setup_name in setup_names:
+        cfg = CANDIDATE_SETUPS[setup_name]
+        for clip in audio_files:
+            ref_txt_path = refs_dir / f"{clip.stem}.txt"
+            if not ref_txt_path.is_file():
+                continue
+            ref_text = ref_txt_path.read_text(encoding="utf-8").strip()
+            ref_rttm = refs_dir / f"{clip.stem}.rttm"
+            ref_times_path = refs_dir / f"{clip.stem}.times.json"
+            ref_starts = (
+                json.loads(ref_times_path.read_text(encoding="utf-8"))
+                if ref_times_path.is_file()
+                else None
+            )
+
+            prep = prepare_audio(clip, work_root / clip.stem, skip_playback_copy=True)
+            t0 = time.perf_counter()
+            asr_res = transcribe_wav(
+                prep.wav_path,
+                language_mode=cfg["language_mode"],
+                model_name=cfg["model"],
+                batch_size=cfg["batch_size"],
+            )
+            diar_res = diarize_wav(prep.wav_path)
+            elapsed = time.perf_counter() - t0
+
+            words = [
+                Word(w["start_ms"], w["end_ms"], w["word"], w.get("confidence"))
+                for w in asr_res["words"]
+            ]
+            turns = [Turn(t["start_ms"], t["end_ms"], t["speaker"]) for t in diar_res["turns"]]
+            segments = merge_words_and_turns(words, turns)
+            hyp_text = " ".join(s.text for s in segments)
+            hyp_starts = [s.start_ms for s in segments]
+
+            metrics = evaluate_clip_metrics(
+                ref_text,
+                hyp_text,
+                ref_rttm=ref_rttm if ref_rttm.is_file() else None,
+                hyp_turns=turns,
+                ref_starts_ms=ref_starts,
+                hyp_starts_ms=hyp_starts,
+            )
+            dur_s = prep.duration_ms / 1000.0
+            report.append(
+                {
+                    "setup": setup_name,
+                    "clip": clip.name,
+                    "duration_s": round(dur_s, 2),
+                    "elapsed_s": round(elapsed, 2),
+                    "projected_1h_min": round((elapsed / dur_s) * 60.0, 2) if dur_s > 0 else 0.0,
+                    **metrics,
+                }
+            )
+
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return report
+
+
