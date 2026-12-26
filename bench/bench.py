@@ -196,3 +196,28 @@ def run_benchmark(
     return report
 
 
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="LOQI-Transcribe Phase 1 Benchmark")
+    parser.add_argument("--clips-dir", default="bench/audio")
+    parser.add_argument("--refs-dir", default="bench/references")
+    parser.add_argument("--out", default="data/bench_report.json")
+    parser.add_argument(
+        "--setups",
+        nargs="*",
+        default=["large-v3-hi-prompt", "large-v3-multilingual", "large-v3-turbo"],
+        choices=list(CANDIDATE_SETUPS.keys()),
+    )
+    args = parser.parse_args(argv)
+    try:
+        results = run_benchmark(
+            Path(args.clips_dir), Path(args.refs_dir), args.setups, Path(args.out)
+        )
+    except FileNotFoundError as exc:
+        print(f"Benchmark skipped: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(results, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
