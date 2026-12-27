@@ -10,3 +10,9 @@
 - **Diarization (`pyannote/speaker-diarization-community-1`, `cuda` default batch):** `263.80 s` (`4.40 min`) for 60 min; `5,967 MiB` `nvidia-smi` peak (zero OOM).
 - **Default Provisional Model (`ADR-004`):** `faster-whisper large-v3` (`int8_float16`, `batch_size=4`), stored per job (`jobs.asr_model`) and configurable via `ASR_MODEL` / CLI `--model` so any of the 5 setups in [bench.py](./bench/bench.py) can be benchmarked and swapped without schema or API changes.
 
+## Candidate Setups Ready in `bench/bench.py`
+1. `large-v3-hi-prompt` (Baseline / Provisional Default)
+2. `large-v3-multilingual`
+3. `large-v3-turbo`
+4. `trelis-hinglish-preview` (requires CT2 conversion or transformers adapter; pin revision)
+5. `shunyalabs-zero-stt-hinglish` (check OpenRAIL terms)
