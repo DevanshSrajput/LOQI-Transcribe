@@ -327,3 +327,110 @@ def worker_diarize(wav_path: Path, out_json: Path, device: str, embedding_batch_
     out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def assign_speaker(word_start: int, word_end: int, turns: list[dict]) -> str:
+    """Assign word to the turn with greatest overlap, else nearest turn."""
+    if not turns:
+        return "SPEAKER_00"
+    best_speaker = None
+    best_overlap = 0
+    for t in turns:
+        overlap = min(word_end, t["end_ms"]) - max(word_start, t["start_ms"])
+        if overlap > best_overlap:
+            best_overlap = overlap
+            best_speaker = t["speaker"]
+    if best_speaker is not None:
+        return best_speaker
+
+    word_mid = (word_start + word_end) / 2.0
+    nearest = min(
+        turns,
+        key=lambda t: 0.0
+        if t["start_ms"] <= word_mid <= t["end_ms"]
+        else min(abs(word_mid - t["start_ms"]), abs(word_mid - t["end_ms"])),
+    )
+    return nearest["speaker"]
+
+
+def merge_words_and_turns(words: list[dict], turns: list[dict]) -> list[dict]:
+    """Merge ASR words and exclusive diarization turns per TRD.md rules."""
+    if not words:
+        return []
+    speaker_map: dict[str, str] = {}
+    lines: list[dict] = []
+    cur: dict | None = None
+
+    for w in words:
+        raw_spk = assign_speaker(w["start_ms"], w["end_ms"], turns)
+        if raw_spk not in speaker_map:
+            speaker_map[raw_spk] = f"Speaker {len(speaker_map) + 1}"
+        spk_name = speaker_map[raw_spk]
+
+        if cur is None:
+            cur = {
+                "speaker": spk_name,
+                "start_ms": w["start_ms"],
+                "end_ms": w["end_ms"],
+                "text": w["word"],
+            }
+            continue
+
+        pause_ms = w["start_ms"] - cur["end_ms"]
+        line_len_ms = cur["end_ms"] - cur["start_ms"]
+        ends_sentence = cur["text"].rstrip().endswith((".", "?", "!", "।"))
+        should_split = (
+            spk_name != cur["speaker"]
+            or pause_ms > 1000
+            or (line_len_ms >= 15000 and ends_sentence)
+            or (w["end_ms"] - cur["start_ms"]) > 30000
+        )
+
+        if should_split:
+            cur["text"] = cur["text"].strip()
+            lines.append(cur)
+            cur = {
+                "speaker": spk_name,
+                "start_ms": w["start_ms"],
+                "end_ms": w["end_ms"],
+                "text": w["word"],
+            }
+        else:
+            cur["end_ms"] = max(cur["end_ms"], w["end_ms"])
+            cur["text"] += w["word"]
+
+    if cur is not None:
+        cur["text"] = cur["text"].strip()
+        lines.append(cur)
+    return lines
+
+
+def format_ts(ms: int) -> str:
+    """Format milliseconds as HH:MM:SS."""
+    total_s = max(0, ms // 1000)
+    h, rem = divmod(total_s, 3600)
+    m, s = divmod(rem, 60)
+    return f"{h:02d}:{m:02d}:{s:02d}"
+
+
+def run_child_stage(args: list[str]) -> tuple[subprocess.CompletedProcess[str], int | None]:
+    """Run a worker subcommand in a fresh child process and sample peak GPU VRAM."""
+    baseline = query_nvidia_smi_vram_mb()
+    peak_used = baseline[0] if baseline else None
+    proc = subprocess.Popen(
+        [sys.executable, str(Path(__file__).resolve()), *args],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    while proc.poll() is None:
+        smi = query_nvidia_smi_vram_mb()
+        if smi is not None:
+            peak_used = smi[0] if peak_used is None else max(peak_used, smi[0])
+        time.sleep(0.5)
+    stdout, stderr = proc.communicate()
+    smi_end = query_nvidia_smi_vram_mb()
+    if smi_end is not None:
+        peak_used = smi_end[0] if peak_used is None else max(peak_used, smi_end[0])
+    completed = subprocess.CompletedProcess(proc.args, proc.returncode, stdout, stderr)
+    return completed, peak_used
+
+
