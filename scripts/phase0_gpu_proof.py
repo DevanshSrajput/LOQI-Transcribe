@@ -551,3 +551,91 @@ def run_pipeline_for_wav(
     }
 
 
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Phase 0 GPU proof & audio transcription")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_asr = sub.add_parser("worker-transcribe")
+    p_asr.add_argument("--wav", required=True)
+    p_asr.add_argument("--out", required=True)
+    p_asr.add_argument("--model", default="large-v3")
+    p_asr.add_argument("--compute-type", default="int8_float16")
+    p_asr.add_argument("--language", default=None)
+    p_asr.add_argument("--batch-size", type=int, default=1)
+
+    p_diar = sub.add_parser("worker-diarize")
+    p_diar.add_argument("--wav", required=True)
+    p_diar.add_argument("--out", required=True)
+    p_diar.add_argument("--device", default="cuda")
+    p_diar.add_argument("--embedding-batch-size", type=int, default=None)
+
+    p_run = sub.add_parser("run-phase0")
+    p_run.add_argument("--audio-dir", default="audio")
+    p_run.add_argument("--data-dir", default="data/phase0")
+    p_run.add_argument("--model", default="large-v3")
+    p_run.add_argument("--skip-60m", action="store_true")
+
+    args = parser.parse_args()
+    if args.cmd == "worker-transcribe":
+        worker_transcribe(
+            Path(args.wav),
+            Path(args.out),
+            args.model,
+            args.compute_type,
+            args.language,
+            args.batch_size,
+        )
+        return 0
+    if args.cmd == "worker-diarize":
+        worker_diarize(Path(args.wav), Path(args.out), args.device, args.embedding_batch_size)
+        return 0
+
+    audio_dir = Path(args.audio_dir)
+    data_dir = Path(args.data_dir)
+    wav_dir = data_dir / "wav"
+    work_dir = data_dir / "work"
+    transcript_dir = data_dir / "transcripts"
+
+    audio_files = sorted(
+        [
+            p
+            for p in audio_dir.iterdir()
+            if p.is_file() and p.suffix.lower() in {".aac", ".mp3", ".wav", ".m4a", ".ogg", ".opus", ".flac", ".mp4", ".webm"}
+        ],
+        key=lambda p: p.name.lower(),
+    )
+    if not audio_files:
+        print(f"No audio files found in {audio_dir}", file=sys.stderr)
+        return 1
+
+    prepared_wavs: list[tuple[Path, Path, float]] = []
+    for src in audio_files:
+        wav_path = wav_dir / f"{src.stem}.wav"
+        dur = prepare_wav(src, wav_path)
+        prepared_wavs.append((src, wav_path, dur))
+        print(f"[prepare] {src.name} -> {wav_path.name} ({dur:.1f}s)", flush=True)
+
+    results: list[dict] = []
+    for src, wav_path, _ in prepared_wavs:
+        print(f"[run] Processing user file: {src.name} ...", flush=True)
+        metrics = run_pipeline_for_wav(src.stem, wav_path, work_dir, args.model, transcript_dir)
+        results.append(metrics)
+        print(f"[done] {metrics}", flush=True)
+
+    if not args.skip_60m:
+        long_wav = wav_dir / "_phase0_60min_stress.wav"
+        print("[prepare] Building 60-minute stress WAV from prepared files...", flush=True)
+        long_dur = build_long_wav([w for _, w, _ in prepared_wavs], long_wav, 3600.0)
+        print(f"[run] Running 60-minute GPU stress proof ({long_dur:.1f}s)...", flush=True)
+        stress_metrics = run_pipeline_for_wav("_phase0_60min_stress", long_wav, work_dir, args.model, None)
+        results.append(stress_metrics)
+        print(f"[done-60m] {stress_metrics}", flush=True)
+
+    summary_path = data_dir / "phase0_report.json"
+    summary_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    print(f"\nPhase 0 complete. Report: {summary_path}", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
