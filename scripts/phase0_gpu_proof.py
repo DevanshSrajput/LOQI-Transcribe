@@ -169,3 +169,161 @@ def build_long_wav(source_wavs: list[Path], out_wav: Path, target_seconds: float
     return float(probe_out.stdout.strip())
 
 
+def worker_transcribe(
+    wav_path: Path,
+    out_json: Path,
+    model_name: str,
+    compute_type: str,
+    language: str | None,
+    batch_size: int = 1,
+) -> None:
+    """Child process: run faster-whisper and write word timestamps + VRAM metrics."""
+    register_nvidia_dll_dirs()
+    import torch
+    from faster_whisper import BatchedInferencePipeline, WhisperModel
+
+    os.environ["PYANNOTE_METRICS_ENABLED"] = "0"
+    t0 = time.perf_counter()
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
+
+    model = WhisperModel(model_name, device="cuda", compute_type=compute_type)
+    prompt = (
+        "हाँ तो basically last week का deployment हो गया है, "
+        "please update दे दो और Friday तक close करो."
+    )
+    if batch_size > 1:
+        batched = BatchedInferencePipeline(model=model)
+        segments_iter, info = batched.transcribe(
+            str(wav_path),
+            batch_size=batch_size,
+            language=language,
+            vad_filter=True,
+            word_timestamps=True,
+            beam_size=5,
+            initial_prompt=prompt,
+        )
+    else:
+        segments_iter, info = model.transcribe(
+            str(wav_path),
+            language=language,
+            vad_filter=True,
+            word_timestamps=True,
+            beam_size=5,
+            initial_prompt=prompt,
+        )
+
+    words: list[dict] = []
+    raw_segments: list[dict] = []
+    for seg in segments_iter:
+        raw_segments.append(
+            {
+                "start_ms": int(round(seg.start * 1000)),
+                "end_ms": int(round(seg.end * 1000)),
+                "text": seg.text.strip(),
+            }
+        )
+        if seg.words:
+            for w in seg.words:
+                words.append(
+                    {
+                        "start_ms": int(round(w.start * 1000)),
+                        "end_ms": int(round(w.end * 1000)),
+                        "word": w.word,
+                        "probability": float(w.probability),
+                    }
+                )
+
+    elapsed = time.perf_counter() - t0
+    smi = query_nvidia_smi_vram_mb()
+    torch_peak_mb = (
+        round(torch.cuda.max_memory_allocated() / (1024 * 1024), 1)
+        if torch.cuda.is_available()
+        else 0.0
+    )
+
+    payload = {
+        "model": model_name,
+        "compute_type": compute_type,
+        "batch_size": batch_size,
+        "language": info.language,
+        "language_probability": float(info.language_probability),
+        "duration_s": float(info.duration),
+        "elapsed_s": round(elapsed, 2),
+        "torch_peak_vram_mb": torch_peak_mb,
+        "nvidia_smi_used_mb": smi[0] if smi else None,
+        "nvidia_smi_total_mb": smi[1] if smi else None,
+        "words": words,
+        "raw_segments": raw_segments,
+    }
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def load_wav_tensor(wav_path: Path):
+    """Load 16 kHz mono PCM WAV into (1, N) float32 torch tensor without torchcodec."""
+    import numpy as np
+    import torch
+
+    with wave.open(str(wav_path), "rb") as wf:
+        if wf.getnchannels() != 1 or wf.getsampwidth() != 2:
+            raise ValueError("Expected 16-bit mono WAV")
+        sr = wf.getframerate()
+        raw = wf.readframes(wf.getnframes())
+    pcm = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    return torch.from_numpy(pcm).unsqueeze(0), sr
+
+
+def worker_diarize(wav_path: Path, out_json: Path, device: str, embedding_batch_size: int | None) -> None:
+    """Child process: run pyannote community-1 and write exclusive speaker turns + VRAM."""
+    os.environ["PYANNOTE_METRICS_ENABLED"] = "0"
+    import torch
+    from pyannote.audio import Pipeline
+
+    t0 = time.perf_counter()
+    if device == "cuda" and torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
+
+    token = os.environ.get("HF_TOKEN") or True
+    pipeline = Pipeline.from_pretrained("pyannote/speaker-diarization-community-1", token=token)
+    if embedding_batch_size is not None and hasattr(pipeline, "embedding_batch_size"):
+        pipeline.embedding_batch_size = embedding_batch_size
+    pipeline.to(torch.device(device))
+
+    waveform, sr = load_wav_tensor(wav_path)
+    output = pipeline({"waveform": waveform, "sample_rate": sr})
+
+    annotation = getattr(output, "exclusive_speaker_diarization", None) or getattr(
+        output, "speaker_diarization", output
+    )
+    turns = [
+        {
+            "start_ms": int(round(turn.start * 1000)),
+            "end_ms": int(round(turn.end * 1000)),
+            "speaker": str(speaker),
+        }
+        for turn, _, speaker in annotation.itertracks(yield_label=True)
+    ]
+
+    elapsed = time.perf_counter() - t0
+    smi = query_nvidia_smi_vram_mb()
+    torch_peak_mb = (
+        round(torch.cuda.max_memory_allocated() / (1024 * 1024), 1)
+        if device == "cuda" and torch.cuda.is_available()
+        else 0.0
+    )
+
+    payload = {
+        "pipeline": "pyannote/speaker-diarization-community-1",
+        "device": device,
+        "embedding_batch_size": embedding_batch_size,
+        "elapsed_s": round(elapsed, 2),
+        "torch_peak_vram_mb": torch_peak_mb,
+        "nvidia_smi_used_mb": smi[0] if smi else None,
+        "nvidia_smi_total_mb": smi[1] if smi else None,
+        "turns": turns,
+    }
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
