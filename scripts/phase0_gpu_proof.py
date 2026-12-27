@@ -434,3 +434,120 @@ def run_child_stage(args: list[str]) -> tuple[subprocess.CompletedProcess[str], 
     return completed, peak_used
 
 
+def run_pipeline_for_wav(
+    label: str,
+    wav_path: Path,
+    work_dir: Path,
+    model_name: str,
+    out_transcript_dir: Path | None,
+) -> dict:
+    """Run prepare/transcribe/diarize/merge in child processes and collect Phase 0 metrics."""
+    asr_json = work_dir / f"{label}.asr.json"
+    diar_json = work_dir / f"{label}.diar.json"
+
+    compute_used = "int8_float16"
+    res_asr, asr_peak_smi = run_child_stage(
+        [
+            "worker-transcribe",
+            "--wav",
+            str(wav_path),
+            "--out",
+            str(asr_json),
+            "--model",
+            model_name,
+            "--compute-type",
+            compute_used,
+        ]
+    )
+    if res_asr.returncode != 0:
+        if "out of memory" in (res_asr.stderr + res_asr.stdout).lower():
+            compute_used = "int8"
+            res_asr, asr_peak_smi = run_child_stage(
+                [
+                    "worker-transcribe",
+                    "--wav",
+                    str(wav_path),
+                    "--out",
+                    str(asr_json),
+                    "--model",
+                    model_name,
+                    "--compute-type",
+                    compute_used,
+                ]
+            )
+        if res_asr.returncode != 0:
+            raise RuntimeError(f"ASR failed for {label}:\n{res_asr.stderr}\n{res_asr.stdout}")
+
+    diar_device = "cuda"
+    diar_batch: int | None = None
+    res_diar, diar_peak_smi = run_child_stage(
+        ["worker-diarize", "--wav", str(wav_path), "--out", str(diar_json), "--device", "cuda"]
+    )
+    if res_diar.returncode != 0:
+        diar_device = "cuda_bs4"
+        diar_batch = 4
+        res_diar, diar_peak_smi = run_child_stage(
+            [
+                "worker-diarize",
+                "--wav",
+                str(wav_path),
+                "--out",
+                str(diar_json),
+                "--device",
+                "cuda",
+                "--embedding-batch-size",
+                "4",
+            ]
+        )
+        if res_diar.returncode != 0:
+            diar_device = "cpu"
+            diar_batch = None
+            res_diar, diar_peak_smi = run_child_stage(
+                ["worker-diarize", "--wav", str(wav_path), "--out", str(diar_json), "--device", "cpu"]
+            )
+            if res_diar.returncode != 0:
+                raise RuntimeError(f"Diarization failed for {label}:\n{res_diar.stderr}\n{res_diar.stdout}")
+
+    asr_data = json.loads(asr_json.read_text(encoding="utf-8"))
+    diar_data = json.loads(diar_json.read_text(encoding="utf-8"))
+    lines = merge_words_and_turns(asr_data["words"], diar_data["turns"])
+
+    if out_transcript_dir is not None:
+        out_transcript_dir.mkdir(parents=True, exist_ok=True)
+        txt_lines = [f"[{format_ts(ln['start_ms'])}] {ln['speaker']}: {ln['text']}" for ln in lines]
+        (out_transcript_dir / f"{label}.txt").write_text("\n".join(txt_lines) + "\n", encoding="utf-8")
+        (out_transcript_dir / f"{label}.json").write_text(
+            json.dumps(
+                {
+                    "file": label,
+                    "duration_s": asr_data["duration_s"],
+                    "detected_language": asr_data["language"],
+                    "segments": lines,
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+
+    total_s = asr_data["elapsed_s"] + diar_data["elapsed_s"]
+    dur_s = asr_data["duration_s"]
+    projected_1h_min = (total_s / dur_s) * 60.0 if dur_s > 0 else 0.0
+    return {
+        "label": label,
+        "duration_s": round(dur_s, 2),
+        "asr_compute": compute_used,
+        "asr_elapsed_s": asr_data["elapsed_s"],
+        "asr_torch_peak_vram_mb": asr_data["torch_peak_vram_mb"],
+        "asr_smi_peak_mb": asr_peak_smi,
+        "diar_device": diar_device,
+        "diar_elapsed_s": diar_data["elapsed_s"],
+        "diar_torch_peak_vram_mb": diar_data["torch_peak_vram_mb"],
+        "diar_smi_peak_mb": diar_peak_smi,
+        "total_elapsed_s": round(total_s, 2),
+        "projected_1h_min": round(projected_1h_min, 2),
+        "segment_count": len(lines),
+        "speaker_count": len({ln["speaker"] for ln in lines}),
+    }
+
+
