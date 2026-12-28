@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 260" width="960" height="260" role="img" aria-labelledby="title desc">
+  <title id="title">LOQI-Transcribe Banner</title>
+  <desc id="desc">Local-first Hindi, English, and Hinglish audio transcriber with speaker diarization</desc>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="260" rx="18" fill="url(#bg)"/>
+  <rect x="1" y="1" width="958" height="258" rx="17" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Subtle background waveform bars on the right -->
+  <g transform="translate(650, 56)" fill="url(#waveGrad)" opacity="0.9">
+    <rect x="0"   y="52" width="8" height="44" rx="4"/>
+    <rect x="16"  y="32" width="8" height="84" rx="4"/>
+    <rect x="32"  y="18" width="8" height="112" rx="4"/>
+    <rect x="48"  y="40" width="8" height="68" rx="4"/>
+    <rect x="64"  y="10" width="8" height="128" rx="4"/>
+    <rect x="80"  y="28" width="8" height="92" rx="4"/>
+    <rect x="96"  y="4"  width="8" height="140" rx="4"/>
+    <rect x="112" y="24" width="8" height="100" rx="4"/>
+    <rect x="128" y="44" width="8" height="60" rx="4"/>
+    <rect x="144" y="14" width="8" height="120" rx="4"/>
+    <rect x="160" y="34" width="8" height="80" rx="4"/>
+    <rect x="176" y="48" width="8" height="52" rx="4"/>
+    <rect x="192" y="26" width="8" height="96" rx="4"/>
+    <rect x="208" y="42" width="8" height="64" rx="4"/>
+    <rect x="224" y="54" width="8" height="40" rx="4"/>
+  </g>
+
+  <!-- Title & Tagline -->
+  <text x="52" y="88" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="42" font-weight="700" fill="#f8fafc" letter-spacing="-0.5">
+    LOQI-Transcribe
+  </text>
+  <text x="52" y="124" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="18" fill="#cbd5e1">
+    Local-first Hindi, English &amp; Hinglish Audio Transcriber + Speaker Diarization
+  </text>
+
+  <!-- Mixed -> Roman preview strip -->
+  <rect x="52" y="146" width="554" height="36" rx="8" fill="#0b1220" stroke="#1e293b"/>
+  <text x="68" y="169" font-family="Segoe UI, Noto Sans Devanagari, Arial, sans-serif" font-size="14" fill="#93c5fd">
+    SalesPerson:
+  </text>
+  <text x="160" y="169" font-family="Segoe UI, Noto Sans Devanagari, Arial, sans-serif" font-size="14" fill="#e2e8f0">
+    हाँ तो last week का update दे दो  →  haan to last week ka update de do
+  </text>
+
+  <!-- Badges -->
+  <g transform="translate(52, 202)" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="600">
+    <rect x="0" y="0" width="118" height="28" rx="14" fill="#064e3b" stroke="#10b981"/>
+    <text x="59" y="18" text-anchor="middle" fill="#d1fae5">100% Offline</text>
+
+    <rect x="130" y="0" width="136" height="28" rx="14" fill="#1e3a8a" stroke="#60a5fa"/>
+    <text x="198" y="18" text-anchor="middle" fill="#dbeafe">6 GB VRAM Ready</text>
+
+    <rect x="278" y="0" width="128" height="28" rx="14" fill="#312e81" stroke="#818cf8"/>
+    <text x="342" y="18" text-anchor="middle" fill="#e0e7ff">WCAG 2.2 AA UI</text>
+
+    <rect x="418" y="0" width="112" height="28" rx="14" fill="#1e293b" stroke="#64748b"/>
+    <text x="474" y="18" text-anchor="middle" fill="#f1f5f9">MIT License</text>
+  </g>
+</svg>
