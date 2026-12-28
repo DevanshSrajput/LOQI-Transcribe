@@ -86,3 +86,27 @@ Last Updated: `2026-12-29`
 
 ## 4. Technical Discoveries & Risks (From `Initial Docs/TRD.md` + Audit)
 
+1. **Python Version vs ML Ecosystem Mismatch Risk:** `TRD.md` proposes Python 3.11, whereas host global Python is `3.14.7`. CUDA PyTorch, `faster-whisper`, `pyannote.audio 4`, and especially `IndicXlit` (which relies on `fairseq`) often lack prebuilt wheels or fail on Python 3.14. `uv` can provision Python 3.11/3.12 cleanly in a project `.venv` once Phase 0 starts.
+2. **VRAM Budget Uncertainty:** `faster-whisper` `large-v3` (`int8_float16`, batch 1) uses ~2.9 GB VRAM on other GPUs, but `pyannote` `speaker-diarization-community-1` memory footprint on RTX 3050 6 GB is **unmeasured**. Child-process isolation prevents cross-stage VRAM leaks, and CPU fallback is planned if diarization OOMs.
+3. **Script & Timestamp Risks in Candidate Models:** `Trelis/whisper-hinglish-preview` may transcribe English loanwords in Devanagari (violating `F5`) and has unverified timestamp accuracy; `shunyalabs/zero-stt-hinglish` requires checking OpenRAIL terms.
+4. **IndicXlit Packaging Risk:** Official `ai4bharat-transliteration` depends on `fairseq`, which breaks on modern Python versions; a community CTranslate2 port is noted as an unverified alternative.
+5. **Licensing Obligations:** `speaker-diarization-community-1` is `CC-BY-4.0` (attribution required in `README.md`) and gated on Hugging Face.
+
+---
+
+## 5. Assumptions vs Verified Facts
+
+| Item | Classification | Notes |
+|---|---|---|
+| RTX 3050 6 GB GPU is present on host | **Verified Fact** | `nvidia-smi` reported `NVIDIA GeForce RTX 3050 6GB Laptop GPU, 6144 MiB` |
+| SQLite `>= 3.35` is available in Python | **Verified Fact** | `sqlite3.sqlite_version` is `3.50.4` |
+| `ffmpeg` & `ffprobe` are installed | **Verified Fact** | `ffmpeg 9.1` verified in `WinGet\Links` |
+| `rtk` is installed | **Disproved (Unavailable)** | Not present on host |
+| FastAPI + React + faster-whisper + pyannote stack will be final | **Proposal / Pending Decision** | Proposed in `TRD.md`; gated on Phase 0 & Phase 1 checks |
+| RTX 3050 6 GB handles 60-min `large-v3` + `community-1` without OOM | **Verified Fact** | `1,252.68 s` unbatched (`20.88 min`), zero OOM; `BatchedInferencePipeline(batch_size=4)` cuts `15.9-min` ASR from `308.02 s` to `86.65 s` (`~10 min/hr` projected total). |
+| 30-min hand-labeled benchmark set exists | **Pending Action** | User supplied 7 English calls (`audio/`); Hindi/Hinglish/noisy benchmark clips + reference transcripts/RTTM still needed for Phase 1. |
+
+---
+
+## 6. Pending Decisions & Open Questions
+
