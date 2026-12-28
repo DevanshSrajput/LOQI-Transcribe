@@ -110,3 +110,26 @@ Last Updated: `2026-12-29`
 
 ## 6. Pending Decisions & Open Questions
 
+See [DECISIONS.md](./DECISIONS.md) for formal ADR tracking:
+- `ADR-002`: Candidate stack approved for Phase 0/1 (pending GPU proof & benchmark gate).
+- `ADR-003`: **Accepted** — Python `3.11` pinned via `uv` inside `.venv`.
+- `ADR-004`: ASR model selection (`Pending` Phase 1 5-model benchmark).
+- `ADR-005`: **Accepted** — Diarization runs on CUDA at default batch size (`32`) in an isolated child process with OOM fallback (`263.8 s` for 60 min, zero OOM).
+- Phase 0 GPU Proof **Verified** (`2026-12-29`):
+  - `faster-whisper large-v3` (`int8_float16`, `batch_size=1`) on 60-min WAV: `988.88 s` (`16.48 min`), `3,451 MiB` peak `nvidia-smi` VRAM.
+  - `faster-whisper large-v3` (`BatchedInferencePipeline`, `batch_size=4`) on `3rd.wav` (`15.9 min`): `86.65 s` (`3.55x` faster than `308.02 s` at `batch_size=1`), `1,691 MiB` post-run `nvidia-smi`.
+  - `pyannote community-1` (`cuda`, default batch) on 60-min WAV: `263.8 s` (`4.40 min`), `5,967 MiB` `nvidia-smi` peak (`10,158.4 MiB` PyTorch peak alloc via Windows shared memory, zero OOM).
+  - Unbatched 60-min combined: `1,252.68 s` (`20.88 min`); batched `batch_size=4` projects ~`10 min/hr` combined (comfortably under `20 min/hr`).
+  - `Pipeline.from_pretrained()` does NOT accept `local_files_only`; offline enforcement uses `HF_HUB_OFFLINE=1` + `PYANNOTE_METRICS_ENABLED=0`.
+  - On Windows `.venv`, `nvidia.cublas` & `nvidia.cudnn` are namespace packages (`__path__`, not `__file__`), requiring `os.add_dll_directory` before `ctranslate2` loads.
+- `ADR-006`: Romanization implementation (`Pending` Phase 2: test `IndicXlit` / CTranslate2 on Python 3.11 with deterministic fallback).
+- `ADR-007`: **Partially Accepted** — MIT License accepted; user manages Git manually; CI/CD platform pending.
+- `ADR-008`: Optional `rtk` installation and workspace `hooks.json` deferred.
+
+---
+
+## 7. Lessons Learned & Known Limitations
+
+- **Chrome DevTools Verification Limitation:** Interactive browser UI verification via the `browser` subagent was blocked (`DevToolsActivePort` `ENOENT`) because Chrome remote debugging (`chrome://inspect/#remote-debugging`) is not enabled on the host. Automated backend tests (`40 passed`), static analysis (`ruff`), frontend `tsc --noEmit` + `vite build`, 60-second offline CLI E2E, and real-GPU API+worker+SPA E2E (`REAL_E2E_OK`) all passed.
+- **Hinglish Benchmark Pending User Clips:** `bench/bench.py` is implemented and unit-tested (`test_bench.py`), awaiting user-supplied Hindi/Hinglish/noisy ground-truth clips for comparative WER/DER scoring across all 5 setups.
+- **Documentation Integrity:** `Initial Docs/` files remain untouched; `DECISIONS.md` and `README.md` reflect the implemented MIT + CC-BY-4.0 local-first architecture.
