@@ -79,3 +79,21 @@
 - **Reasoning:** Unblocks Phase 2–5 delivery as requested by the user while keeping model switching trivial once Hinglish clips are benchmarked.
 - **Consequences:** `BENCHMARK.md` records Phase 0 metrics and notes Hinglish WER/DER benchmarking awaits user clips.
 
+---
+
+## ADR-005
+- **Decision ID:** `ADR-005`
+- **Date:** `2026-12-29`
+- **Status:** `Accepted (Phase 0 Verified)`
+- **Context:** `pyannote.audio 4.2.0` (`speaker-diarization-community-1`, CC-BY-4.0) was tested on RTX 3050 6 GB across 7 user audio clips and a 60-minute WAV (`3600.01 s`) in an isolated child process.
+- **Problem Statement:** Can diarization run reliably within 6 GB VRAM in a child process, or does it require reduced embedding batch size or CPU execution?
+- **Options Considered:**
+  1. GPU execution at default batch size (`32`) in an isolated child process, with OOM fallback (`int8` for ASR, reduced batch -> CPU for diarization).
+  2. Permanently reduce `embedding_batch_size=8` / `segmentation_batch_size=8` on GPU.
+  3. Permanent CPU execution.
+- **Selected Approach:** Option 1 — Run `community-1` on CUDA at default batch size in an isolated child process, keeping automatic reduced-batch and CPU fallback on OOM.
+- **Reasoning:** Phase 0 verified zero OOM across all 7 clips and the 60-minute file (`263.8 s` diarization on 60 min; `5,967 MiB` `nvidia-smi` peak), whereas testing `embedding_batch_size=8` / `segmentation_batch_size=8` on `3rd.wav` did not lower reserved VRAM (`5,965 MiB`) and ran over 3x slower (`> 336 s` vs `101.7 s`). Meanwhile `faster-whisper large-v3` (`int8_float16`) peaked at `3,451 MiB` (`batch_size=1`: `988.88 s` for 60 min; `BatchedInferencePipeline batch_size=4`: `86.65 s` vs `308.02 s` on `15.9 min`, a `3.55x` speedup).
+- **Consequences:** Default worker uses child-process isolation (`HF_HUB_OFFLINE=1`, `PYANNOTE_METRICS_ENABLED=0`), batched `faster-whisper` when compatible, and CUDA diarization with CPU OOM fallback.
+
+---
+
