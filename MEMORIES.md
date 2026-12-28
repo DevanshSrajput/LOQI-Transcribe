@@ -43,3 +43,26 @@ Last Updated: `2026-12-29`
 - Diarization Error Rate (DER): `<= 15%` (TRD specifies `0.25 s` collar, overlap included)
 - Line start times: `90%` within `0.5 s` of hand-marked reference
 - Processing speed: `<= 20 minutes` for 1 hour of audio on RTX 3050 (6 GB)
+
+---
+
+## 3. Verified Environment & Repository Facts (Audited `2026-12-29`)
+
+### Repository State
+- Working directory: `c:\Personal Projects\Transcriber`
+- Version control: **Not initialized** (user owns Git manually per `ADR-007`; remote: `https://github.com/DevanshSrajput/LOQI-Transcribe.git`).
+- License: **MIT** (`LICENSE` at repo root).
+- User-supplied audio (`audio/`): 7 recordings added for Phase 0 testing & transcription (`2.aac`, `3rd.mp3`, `4.aac`, `5.mp3`, `6.mp3`, `7.aac`, `8.mp3`; total ~77 min).
+- Pre-existing content: Only `Initial Docs/` containing 6 Markdown files (`PRD.md`, `TRD.md`, `App_Flow.md`, `UI_UX_Flow.md`, `Backend_Schema.md`, `Implementation_Flow.md`).
+- Application code: **None** (greenfield).
+
+### Host System & CLI Tools (Verified via command execution)
+- **OS:** Windows
+- **GPU:** `NVIDIA GeForce RTX 3050 6GB Laptop GPU` (`6144 MiB` VRAM, driver `621.47`) — matches PRD/TRD hardware target.
+- **Python:** `3.14.7` (`sqlite3` built-in version `3.50.4`, exceeding `3.35` minimum for `UPDATE ... RETURNING`).
+- **Package Manager (Python):** `uv 0.12.3`
+- **Node.js / npm:** `v24.22.3` / `npm 12.0.2`
+- **Media Processing:** `ffmpeg 9.1-full_build-www.gyan.dev` and `ffprobe` available via WinGet Links.
+- **VCS CLI:** `git 2.56.1.windows.2`, `gh 2.106.1`.
+- **Unavailable / Not Installed:** `rtk` (Rust Token Killer) is **not installed** in `PATH` or user directories; `rg` (ripgrep) is **not in `PATH`**.
+
