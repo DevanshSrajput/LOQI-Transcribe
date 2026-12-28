@@ -124,3 +124,18 @@
 - **Selected Approach:** Option 2 for Git and License (`2026-12-29`); CI/CD workflow file remains pending user preference.
 - **Reasoning:** Respects explicit user ownership of Git operations and matches MIT/CC-BY-4.0 ecosystem licensing.
 - **Consequences:** `LICENSE` (MIT) added at root; agent must not run `git init`/`git commit`/`git push`.
+
+---
+
+## ADR-008
+- **Decision ID:** `ADR-008`
+- **Date:** `2026-12-29`
+- **Status:** `Deferred / Pending`
+- **Context:** Environment audit verified `rtk` (Rust Token Killer) is not installed on the host, and no application build/test commands exist yet for workspace `hooks.json` automation.
+- **Problem Statement:** Should `rtk` or Antigravity `PreToolUse`/`PostToolUse` shell hooks be configured during Phase 1 initialization?
+- **Options Considered:**
+  1. Document `rtk` as unavailable and defer `.agents/hooks.json` until stack commands (linters, test runners) exist and `rtk` is optionally installed.
+  2. Configure placeholder hooks that reference missing binaries.
+- **Selected Approach:** Option 1 — Do not create non-functional hooks referencing missing tools.
+- **Reasoning:** Broken hooks add latency/noise and violate the rule against speculative or unverified configurations.
+- **Consequences:** `.agents/hooks.json` is omitted for now; activation steps are documented in [.config/README.md](./.config/README.md).
