@@ -18,3 +18,20 @@
 | [ADR-007](#adr-007) | Git Ownership, MIT License & CI/CD Platform | **Partially Accepted (User Owns Git; MIT Accepted)** | 2026-12-29 |
 | [ADR-008](#adr-008) | Developer Productivity Tooling (`rtk`, Workspace Hooks) | **Deferred / Pending** | 2026-12-29 |
 
+---
+
+## ADR-001
+- **Decision ID:** `ADR-001`
+- **Date:** `2026-12-29`
+- **Status:** `Accepted`
+- **Context:** The repository starts as a greenfield workspace containing only Draft 1 planning docs in `Initial Docs/`. No application code or finalized stack exists yet.
+- **Problem Statement:** How should the repository be structured and governed so multi-agent development can proceed safely, consistently, and without premature stack lock-in?
+- **Options Considered:**
+  1. Start coding immediately from `Initial Docs/` without formal standards or agent boundaries.
+  2. Establish a technology-agnostic engineering constitution (`AGENTS.md`), knowledge base (`MEMORIES.md`), ADR log (`DECISIONS.md`), workflows (`WORKFLOWS.md`), SOLID OS (`standards/`), agent charters (`agents/` + `.agents/`), and curated references (`references/`) before writing application code.
+- **Selected Approach:** Option 2 — Establish the complete greenfield engineering environment and SOLID OS governance first, mapping the five specialized agents to Antigravity's native rules/skills/subagent capabilities.
+- **Reasoning:** Prevents architectural drift, protects `Initial Docs/` from unverified assumptions, enforces WCAG 2.2 AA and local-first security from day one, and avoids installing premature dependencies before Phase 0 hardware validation.
+- **Consequences:** All future Phase 0–5 work must adhere to `AGENTS.md`, log technical choices here, and pass independent verification by the Testing & Quality Engineer role.
+
+---
+
