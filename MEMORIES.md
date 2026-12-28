@@ -66,3 +66,23 @@ Last Updated: `2026-12-29`
 - **VCS CLI:** `git 2.56.1.windows.2`, `gh 2.106.1`.
 - **Unavailable / Not Installed:** `rtk` (Rust Token Killer) is **not installed** in `PATH` or user directories; `rg` (ripgrep) is **not in `PATH`**.
 
+### Antigravity Ecosystem (Verified via config & built-in docs)
+- **Active Global Plugins (`~/.gemini/config/config.json`):**
+  - `ponytail` (enabled): 6 skills (`ponytail`, `ponytail-audit`, `ponytail-debt`, `ponytail-gain`, `ponytail-help`, `ponytail-review`).
+  - `context7` (v1.0.1, enabled): `context7-mcp` skill + `context7_context7` MCP (`resolve-library-id`, `query-docs`).
+  - `chrome-devtools-plugin` (v1.14.0, enabled): 7 web debugging/a11y/LCP/memory skills (`chrome-devtools`, `a11y-debugging`, `cookie-debugging`, `debug-optimize-lcp`, `inspect-in-devtools`, `memory-leak-debugging`, `troubleshooting`).
+  - `dak` (v1.2.0, enabled): GCP Data Agent Kit + `managing-python-dependencies`, `ml-best-practices`, `notebook-guidance`, `accidental-data-loss-prevention` + `dak_*` MCPs.
+  - `railway` (v1.7.0, enabled) + `railway_mcp` (cloud deployment; out of scope for v1 local app).
+  - `vercel-plugin` (v0.57.0-agy.1246ba50, enabled) + `vercel-plugin_vercel` MCP (includes `react-best-practices` skill; Vercel cloud hosting out of scope for v1 local app).
+- **Global `mcp_config.json`:** Empty (`{"mcpServers": {}}`); active MCPs come from installed plugins.
+- **Plugin Account Sign-ins:** None declared (`list_plugin_accounts` returned none).
+- **Antigravity Native Customization Limits:**
+  - `AGENTS.md` / `GEMINI.md` files are auto-discovered as always-on rules, capped at `24,000 bytes` per file with a `20,000` token aggregate rules budget.
+  - `.agents/skills/<name>/SKILL.md` provides progressive-disclosure workspace skills.
+  - `.agents/hooks.json` supports `SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation`, `Stop`.
+  - Specialized subagents are instantiated at runtime via `define_subagent` / `invoke_subagent`; static files in `agents/` are documentation charters unless invoked through a skill or `define_subagent`.
+
+---
+
+## 4. Technical Discoveries & Risks (From `Initial Docs/TRD.md` + Audit)
+
