@@ -63,3 +63,19 @@
 - **Selected Approach:** Option 2 — Pin Python `3.11` via `uv` inside `.venv` (`2026-12-29`).
 - **Reasoning:** Maximizes prebuilt wheel compatibility for PyTorch CUDA, CTranslate2/`faster-whisper`, `pyannote.audio 4`, and `IndicXlit`/`fairseq`.
 - **Consequences:** Project `pyproject.toml` pins `>=3.11,<3.12` and all scripts invoke `.venv` Python via `uv`.
+
+---
+
+## ADR-004
+- **Decision ID:** `ADR-004`
+- **Date:** `2026-12-29`
+- **Status:** `Provisional (Configurable; Pending Hinglish Clips)`
+- **Context:** Phase 1 requires 30 minutes of Hindi, English, and Hinglish ground-truth clips; user currently only has 7 English calls (`audio/`).
+- **Problem Statement:** Which ASR model should serve as the default while keeping Phase 1 benchmark support intact?
+- **Options Considered:**
+  1. Block application build indefinitely awaiting Hinglish ground-truth audio.
+  2. Implement `bench/bench.py` for all 5 `TRD.md` setups and use `faster-whisper large-v3` (`int8_float16`, `batch_size=4`) as the provisional default behind an adapter/config boundary (`jobs.asr_model`).
+- **Selected Approach:** Option 2 — Provisional default `faster-whisper large-v3` with pluggable `--model` / `ASR_MODEL` and full `bench/bench.py` harness ready for future Hinglish clips.
+- **Reasoning:** Unblocks Phase 2–5 delivery as requested by the user while keeping model switching trivial once Hinglish clips are benchmarked.
+- **Consequences:** `BENCHMARK.md` records Phase 0 metrics and notes Hinglish WER/DER benchmarking awaits user clips.
+
