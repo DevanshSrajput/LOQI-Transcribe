@@ -22,3 +22,25 @@ Requirement Analysis -> Technical Exploration -> Feature Planning & ADR
   1. Classify scope (`v1` vs `out-of-scope` vs `v2` backlog).
   2. Identify functional requirements, privacy/offline constraints, and measurable acceptance criteria (WER, DER, latency, WCAG 2.2 AA).
   3. Record verified facts vs assumptions in [MEMORIES.md](./MEMORIES.md) and resolve ambiguities with the user before designing.
+
+## 2. Research & Technical Exploration
+- **Owner:** Planning & Architecture Engineer (Design Engineer for UX/a11y patterns).
+- **Tools:** `context7` MCP (library docs), `search_web`, `research` subagent, isolated benchmark scripts (e.g., Phase 0/1 GPU proofs).
+- **Procedure:**
+  1. Verify primary documentation, licensing, and hardware/OS constraints (Windows + RTX 3050 6 GB).
+  2. Log findings and verified reference links in [references/](./references/README.md) and [MEMORIES.md](./MEMORIES.md).
+  3. Never install dependencies globally; test hypotheses in isolated environments after user approval.
+
+## 3. Feature Planning
+- **Owner:** Planning & Architecture Engineer.
+- **Procedure:**
+  1. Break work into vertical, verifiable slices aligned with `Implementation_Flow.md` phases (Phase 0 GPU Proof -> Phase 1 Benchmark -> Phase 2 Pipeline CLI -> Phase 3 Backend -> Phase 4 Frontend -> Phase 5 Hardening).
+  2. Define explicit entry criteria, exit criteria, and owning agents for each slice.
+  3. Obtain human approval for milestone plans and stack-affecting decisions.
+
+## 4. Architecture Design
+- **Owner:** Planning & Architecture Engineer (reviewed by Security/Testing & DevOps).
+- **Procedure:**
+  1. Define module boundaries, data contracts, failure modes, and process isolation rules in adherence to SOLID OS ([standards/architecture/](./standards/architecture/README.md)).
+  2. Draft or update an ADR in [DECISIONS.md](./DECISIONS.md) detailing options considered, trade-offs, and rejected alternatives.
+  3. Confirm backward compatibility with stored schemas/migrations before implementation begins.
