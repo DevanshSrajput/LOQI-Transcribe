@@ -35,3 +35,31 @@
 
 ---
 
+## ADR-002
+- **Decision ID:** `ADR-002`
+- **Date:** `2026-12-29`
+- **Status:** `Approved for Phase 0/1 (Pending GPU/Benchmark Gate)`
+- **Context:** `Initial Docs/TRD.md` and `Backend_Schema.md` propose a concrete stack: Python + FastAPI + Uvicorn + SQLite (WAL) + child-process GPU worker on the backend; React + TypeScript + Vite + Tailwind CSS + `wavesurfer.js` on the frontend; `ffmpeg`/`ffprobe` for audio; `faster-whisper`, `pyannote.audio 4`, and `IndicXlit` for ML processing.
+- **Problem Statement:** Should the project adopt this candidate stack under strict phased gating?
+- **Options Considered:**
+  1. Lock in and scaffold FastAPI/React/ML dependencies immediately without GPU proof.
+  2. Approve the `TRD.md` candidate stack while enforcing strict Phase 0 (RTX 3050 6 GB proof) and Phase 1 (5-model benchmark) gates before building Phase 2–4.
+- **Selected Approach:** Option 2 — User confirmed approving the `TRD.md` candidate stack under strict phased gating (`2026-12-29`).
+- **Reasoning:** Validates GPU memory/speed and Hinglish WER before committing UI/backend effort while keeping the target architecture clear.
+- **Consequences:** Phase 0 installs ML/CUDA packages first; backend and frontend scaffolding wait until Phase 0/1 pass.
+
+---
+
+## ADR-003
+- **Decision ID:** `ADR-003`
+- **Date:** `2026-12-29`
+- **Status:** `Accepted`
+- **Context:** `TRD.md` targets Python `3.11`, while the host has global Python `3.14.7` and `uv 0.12.3` installed.
+- **Problem Statement:** Which Python version should be pinned for the isolated project virtual environment?
+- **Options Considered:**
+  1. Use host Python `3.14.7`.
+  2. Provision Python `3.11` via `uv` in a local `.venv`.
+  3. Use Python `3.12` via `uv`.
+- **Selected Approach:** Option 2 — Pin Python `3.11` via `uv` inside `.venv` (`2026-12-29`).
+- **Reasoning:** Maximizes prebuilt wheel compatibility for PyTorch CUDA, CTranslate2/`faster-whisper`, `pyannote.audio 4`, and `IndicXlit`/`fairseq`.
+- **Consequences:** Project `pyproject.toml` pins `>=3.11,<3.12` and all scripts invoke `.venv` Python via `uv`.
