@@ -97,3 +97,30 @@
 
 ---
 
+## ADR-006
+- **Decision ID:** `ADR-006`
+- **Date:** `2026-12-29`
+- **Status:** `Accepted (Deterministic v1 + Adapter)`
+- **Context:** `indic-transliteration` lacks Windows wheels (`manylinux_2_34_x86_64` only on PyPI), and official `IndicXlit` depends on `fairseq` (fragile on Windows/Python 3.11+).
+- **Problem Statement:** How should offline Devanagari-to-Roman conversion (`text_roman`) be implemented reliably on Windows for v1?
+- **Options Considered:**
+  1. Attempt building `fairseq` from source on Windows.
+  2. Implement a deterministic, zero-dependency Hindi-aware Devanagari-to-Roman transliterator behind a `Transliterator` protocol (`backend/pipeline/romanize.py`), leaving a clean swap path for a future CTranslate2 neural model.
+- **Selected Approach:** Option 2 — Deterministic Hindi-aware `romanize_text()` behind the `Transliterator` protocol (`2026-12-29`).
+- **Reasoning:** Zero build failures, deterministic behavior, 100% offline, preserves Latin tokens unchanged, and tested across 20 Hinglish lines.
+- **Consequences:** Zero extra ML VRAM needed for Romanization; future neural transliterator can plug in without changing callers.
+
+---
+
+## ADR-007
+- **Decision ID:** `ADR-007`
+- **Date:** `2026-12-29`
+- **Status:** `Partially Accepted (User Owns Git; MIT Accepted)`
+- **Context:** The user provided remote `https://github.com/DevanshSrajput/LOQI-Transcribe.git` and chose MIT License, while instructing the agent not to initialize or push Git automatically.
+- **Problem Statement:** How are VCS operations, licensing, and CI/CD handled?
+- **Options Considered:**
+  1. Agent manages Git commits/pushes alongside MIT license.
+  2. User manages Git commits/pushes manually; repository adopts MIT License (`CC-BY-4.0` attribution for `speaker-diarization-community-1`); CI/CD platform remains pending.
+- **Selected Approach:** Option 2 for Git and License (`2026-12-29`); CI/CD workflow file remains pending user preference.
+- **Reasoning:** Respects explicit user ownership of Git operations and matches MIT/CC-BY-4.0 ecosystem licensing.
+- **Consequences:** `LICENSE` (MIT) added at root; agent must not run `git init`/`git commit`/`git push`.
