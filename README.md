@@ -19,3 +19,20 @@
 
 ## How It Works
 
+<p align="center">
+  <img src="./docs/assets/architecture.svg" alt="LOQI-Transcribe Architecture Diagram" width="100%" />
+</p>
+
+---
+
+## Quick Start
+
+### Prerequisites
+- **Python 3.11** (installed automatically by [`uv`](https://docs.astral.sh/uv/))
+- **Node.js 20+** and **npm**
+- **FFmpeg & FFprobe** available in `PATH`
+- **NVIDIA GPU** (verified on **RTX 3050 6 GB** with CUDA 12.6 wheels)
+- Accept model conditions once on Hugging Face for [`pyannote/speaker-diarization-community-1`](https://huggingface.co/pyannote/speaker-diarization-community-1)
+
+### First-Time Setup
+
