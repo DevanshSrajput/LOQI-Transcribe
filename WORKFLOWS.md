@@ -85,3 +85,27 @@ Requirement Analysis -> Technical Exploration -> Feature Planning & ADR
   - Conventional Commits; no direct commits of secrets, media files, model weights, or `data/`.
   - Rebase/squash or clean merge after quality gates pass.
 
+## 10. CI/CD
+- **Owner:** DevOps & Deployment Engineer.
+- **Strategy:** See [standards/production-readiness/cicd-and-quality-gates.md](./standards/production-readiness/cicd-and-quality-gates.md).
+  - Fast CPU-compatible CI checks on every PR (lint, type-check, unit/API tests with fakes, SAST, secret scan, frontend build + a11y lint).
+  - Manual/local hardware-in-the-loop gate for GPU transcription/diarization benchmarks (RTX 3050 6 GB).
+
+## 11. Deployment & Release
+- **Owner:** DevOps & Deployment Engineer (requires Human Approval).
+- **Procedure:** See [workflows/deployment/release-and-rollback.md](./workflows/deployment/release-and-rollback.md).
+  - Because v1 is local-first (no cloud hosting), "deployment" means reproducible local packaging/startup (`start` script, bundled offline fonts, pinned dependencies, offline HF cache check, `/health` verification).
+  - Verify fresh-environment install from `README.md` instructions before tagging a release.
+
+## 12. Production Monitoring & Health
+- **Owner:** DevOps & Deployment Engineer.
+- **Targets:**
+  - Local `/health` readiness (GPU visibility, required model files present, `ffmpeg` available, worker heartbeat freshness).
+  - Structured worker/API logs with job IDs, stage timings, VRAM/OOM fallback counters, and disk-space warnings.
+
+## 13. Maintenance & Rollback
+- **Owner:** DevOps & Deployment Engineer & Planning & Architecture Engineer.
+- **Procedure:**
+  - **Database Migrations:** Forward-only numbered `.sql` migrations tracked via `PRAGMA user_version`; always back up `data/app.db` before running schema upgrades.
+  - **Model/Dependency Pinning:** Pin model revisions and lockfiles; rollback by reverting lockfile/model revision tag and restoring pre-migration DB snapshot if schema changed.
+  - **Job Recovery:** Worker startup automatically resets stale `running` jobs back to `queued` (up to max retry threshold) and cleans orphan media directories only when no DB row exists.
