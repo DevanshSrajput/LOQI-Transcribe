@@ -110,3 +110,30 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 
 ---
 
+## Measured Hardware Baseline (RTX 3050 6 GB)
+
+| Workload | ASR Time / VRAM | Diarization Time / VRAM | Total / Pace |
+|---|---|---|---|
+| **60-min stress clip** (`batch_size=1`, `int8_float16`) | `988.88 s` (`3,451 MiB`) | `263.80 s` (`5,967 MiB`) | `20.88 min` (zero OOM) |
+| **15.9-min clip (`3rd.wav`)** (`BatchedInferencePipeline`, `batch_size=4`) | `86.65 s` (`3.55x` speedup) | `101.73 s` (`5,969 MiB`) | `~10 min/hr` projected |
+
+See [BENCHMARK.md](./BENCHMARK.md) for the multi-model Hinglish benchmark harness ([bench/bench.py](./bench/bench.py)).
+
+---
+
+## Repository Structure
+
+```text
+├── backend/
+│   ├── app/         # FastAPI routes, SQLite WAL & migrations, security, /health
+│   ├── pipeline/    # prepare, asr, diarize, merge, romanize, speakers, export, CLI
+│   ├── worker/      # background job runner & crash recovery
+│   └── tests/       # unit + integration tests (44 passing)
+├── frontend/        # React + TypeScript + Tailwind + wavesurfer.js + offline fonts
+├── bench/           # 5-model WER / DER / timing benchmark suite
+├── scripts/         # setup_models.py, start.ps1, audit-env.ps1
+├── docs/assets/     # README SVG banner & architecture diagram
+├── standards/       # SOLID OS, WCAG 2.2 AA, security & readiness gates
+├── agents/          # Specialized agent charters & orchestration docs
+└── Initial Docs/    # Preserved Draft 1 PRD, TRD, schema & flow docs
+```
