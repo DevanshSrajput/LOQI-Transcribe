@@ -64,3 +64,27 @@ Launch the API, built web UI, and background worker together:
 powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 ```
 
+Then open **http://127.0.0.1:8000** in your browser:
+1. Click **Upload** (or drag and drop any audio/video file onto the page).
+2. Choose language (`Auto`, `Hindi`, `English`, `Hinglish`), optional speaker bounds, and optional speaker names/presets (e.g. `SalesPerson, Customer`), then click **Start**.
+3. Wait for progress to finish, then click **Rename Speakers**, edit lines inline, toggle **Mixed / Roman**, play audio, or **Export** (`TXT`, `SRT`, `JSON`, `Markdown`).
+
+### Option 2: Development Mode (Hot Reload)
+
+Run the worker, FastAPI server, and Vite frontend in three separate terminals:
+
+```powershell
+# Terminal 1 — Background Worker
+.\.venv\Scripts\python.exe -m backend.worker
+
+# Terminal 2 — FastAPI Backend (127.0.0.1:8000)
+.\.venv\Scripts\python.exe -m uvicorn backend.app.api:create_default_app --factory --host 127.0.0.1 --port 8000 --reload
+
+# Terminal 3 — Vite Dev Server (http://127.0.0.1:5173, proxies /api -> :8000)
+cd frontend; npm run dev
+```
+
+### Option 3: Command Line (No Web UI)
+
+Transcribe a recording directly from the terminal with optional speaker names:
+
