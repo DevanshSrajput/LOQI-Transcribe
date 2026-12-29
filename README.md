@@ -137,3 +137,21 @@ See [BENCHMARK.md](./BENCHMARK.md) for the multi-model Hinglish benchmark harnes
 ├── agents/          # Specialized agent charters & orchestration docs
 └── Initial Docs/    # Preserved Draft 1 PRD, TRD, schema & flow docs
 ```
+
+---
+
+## Verification
+
+```powershell
+.\.venv\Scripts\python.exe -m ruff check backend bench scripts\setup_models.py
+.\.venv\Scripts\python.exe -m pytest -v
+cd frontend; npm run typecheck; npm run build; cd ..
+```
+
+---
+
+## Licenses & Attributions
+
+- **Application Code:** [MIT License](./LICENSE)
+- **Speech-to-Text:** [`faster-whisper`](https://github.com/SYSTRAN/faster-whisper) & OpenAI Whisper weights (**MIT**)
+- **Speaker Diarization:** [`pyannote/speaker-diarization-community-1`](https://huggingface.co/pyannote/speaker-diarization-community-1) (**CC-BY-4.0**) — credit **pyannote** when redistributing outputs or derivative distributions.
