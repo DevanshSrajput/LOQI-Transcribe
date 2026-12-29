@@ -67,3 +67,21 @@ Requirement Analysis -> Technical Exploration -> Feature Planning & ADR
   2. Trace root cause across callers/stages rather than patching symptoms.
   3. Verify fix with regression test covering the exact failure mode.
   4. Log non-obvious root causes and environment gotchas (e.g., CUDA/cuDNN, Windows paths, FFmpeg codecs) in [MEMORIES.md](./MEMORIES.md).
+
+## 8. Code Reviews
+- **Owners:** Planning & Architecture Engineer (architecture/scope), Testing & Quality Engineer (correctness/tests/security/a11y), `ponytail-review` (over-engineering check).
+- **Checklist:**
+  - Matches ADR and requirement scope?
+  - Respects SOLID principles and single-responsibility boundaries?
+  - Trust boundaries validated, no HTML injection, no shell=True, no secrets?
+  - WCAG 2.2 AA preserved?
+  - Verified test results attached after final edit?
+
+## 9. Git Workflows
+- **Owner:** All Agents; enforced by DevOps & Deployment Engineer.
+- **Standard:**
+  - Initialize Git before Phase 0 code begins (`ADR-007`).
+  - Short-lived feature/fix branches (`feat/<topic>`, `fix/<topic>`, `chore/<topic>`).
+  - Conventional Commits; no direct commits of secrets, media files, model weights, or `data/`.
+  - Rebase/squash or clean merge after quality gates pass.
+
