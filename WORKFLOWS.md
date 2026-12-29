@@ -44,3 +44,26 @@ Requirement Analysis -> Technical Exploration -> Feature Planning & ADR
   1. Define module boundaries, data contracts, failure modes, and process isolation rules in adherence to SOLID OS ([standards/architecture/](./standards/architecture/README.md)).
   2. Draft or update an ADR in [DECISIONS.md](./DECISIONS.md) detailing options considered, trade-offs, and rejected alternatives.
   3. Confirm backward compatibility with stored schemas/migrations before implementation begins.
+
+## 5. Development & Implementation
+- **Owner:** Development Engineer (Design Engineer for UI components & styles).
+- **Procedure:**
+  1. Read relevant context (`AGENTS.md`, `MEMORIES.md`, `DECISIONS.md`, target files) before editing.
+  2. Apply `ponytail` discipline: reuse existing utilities/stdlib, avoid speculative abstractions, keep diffs minimal and clean, while never skipping boundary validation, data-loss prevention, error handling, security, or accessibility.
+  3. Write unit/contract tests alongside implementation; keep `data/` and secrets out of tracked files.
+
+## 6. Testing & Quality Assurance
+- **Owner:** Testing & Quality Engineer *(Independent Verifier)*.
+- **Procedure:** See [workflows/testing/quality-gates.md](./workflows/testing/quality-gates.md).
+  1. Execute static checks (lint, format, type-check, SAST, secret scan, dependency audit).
+  2. Execute automated tests (unit, integration/API with fakes, E2E/browser verification).
+  3. Verify WCAG 2.2 AA compliance (`a11y-debugging` / keyboard & contrast checks) on UI changes.
+  4. Record exact scope, pass/fail output, and any skipped/mocked conditions. Never report unrun checks as passing.
+
+## 7. Debugging & Troubleshooting
+- **Owner:** Assigned Engineer + Testing & Quality Engineer.
+- **Procedure:** See [workflows/debugging/incident-triage.md](./workflows/debugging/incident-triage.md).
+  1. Reproduce deterministically with minimal test case or log capture.
+  2. Trace root cause across callers/stages rather than patching symptoms.
+  3. Verify fix with regression test covering the exact failure mode.
+  4. Log non-obvious root causes and environment gotchas (e.g., CUDA/cuDNN, Windows paths, FFmpeg codecs) in [MEMORIES.md](./MEMORIES.md).
