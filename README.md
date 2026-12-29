@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="./docs/assets/logo.svg" alt="LOQI Transcribe Logo" width="72" height="72" />
+</p>
+
+<p align="center">
   <img src="./docs/assets/banner.svg" alt="LOQI-Transcribe — Local-first Hindi, English and Hinglish Transcriber" width="100%" />
 </p>
 
@@ -129,10 +133,10 @@ See [BENCHMARK.md](./BENCHMARK.md) for the multi-model Hinglish benchmark harnes
 │   ├── pipeline/    # prepare, asr, diarize, merge, romanize, speakers, export, CLI
 │   ├── worker/      # background job runner & crash recovery
 │   └── tests/       # unit + integration tests (44 passing)
-├── frontend/        # React + TypeScript + Tailwind + wavesurfer.js + offline fonts
+├── frontend/        # React + TypeScript + Schibsted Grotesk + Noto Sans Devanagari + wavesurfer.js
 ├── bench/           # 5-model WER / DER / timing benchmark suite
 ├── scripts/         # setup_models.py, start.ps1, audit-env.ps1
-├── docs/assets/     # README SVG banner & architecture diagram
+├── docs/assets/     # LOQI-themed logo, banner & architecture SVGs
 ├── standards/       # SOLID OS, WCAG 2.2 AA, security & readiness gates
 ├── agents/          # Specialized agent charters & orchestration docs
 └── Initial Docs/    # Preserved Draft 1 PRD, TRD, schema & flow docs

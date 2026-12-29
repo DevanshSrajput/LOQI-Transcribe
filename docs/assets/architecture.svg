@@ -1,65 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280" role="img" aria-labelledby="archTitle archDesc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 288" width="960" height="288" role="img" aria-labelledby="archTitle archDesc">
   <title id="archTitle">LOQI-Transcribe Local Architecture</title>
   <desc id="archDesc">Browser UI communicates with FastAPI and SQLite WAL; background worker executes ffmpeg, faster-whisper, and pyannote in isolated child processes</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5c70ff"/>
     </marker>
+    <linearGradient id="coralCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4b61ff" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#2f46f5" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="tealCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#16a085" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#0e7c6a" stop-opacity="0.06"/>
+    </linearGradient>
   </defs>
 
-  <rect width="960" height="280" rx="16" fill="#0f172a"/>
-  <rect x="1" y="1" width="958" height="278" rx="15" fill="none" stroke="#334155" stroke-width="1.5"/>
+  <rect width="960" height="288" rx="22" fill="#000000"/>
+  <rect x="1" y="1" width="958" height="286" rx="21" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.5"/>
 
   <!-- Step 1: Browser UI -->
-  <rect x="32" y="48" width="185" height="176" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-  <text x="124" y="78" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#38bdf8">Browser UI</text>
-  <text x="124" y="104" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">React + TypeScript</text>
-  <text x="124" y="124" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">wavesurfer.js Player</text>
-  <text x="124" y="144" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">Mixed / Roman Toggle</text>
-  <text x="124" y="164" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">Speaker Presets</text>
-  <text x="124" y="198" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#94a3b8">Offline Noto Sans</text>
+  <rect x="28" y="44" width="192" height="200" rx="20" fill="#0a0b0f" stroke="#5c70ff" stroke-opacity="0.55" stroke-width="1.5"/>
+  <rect x="28" y="44" width="192" height="200" rx="20" fill="url(#coralCard)"/>
+  <text x="124" y="76" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#f5f6fa">Browser UI</text>
+  <text x="124" y="106" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="12" fill="#a1a6b8">React + TypeScript</text>
+  <text x="124" y="128" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="12" fill="#a1a6b8">wavesurfer.js Player</text>
+  <text x="124" y="150" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="12" fill="#a1a6b8">Mixed / Roman Toggle</text>
+  <text x="124" y="172" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="12" fill="#a1a6b8">Speaker Presets</text>
+  <rect x="48" y="196" width="152" height="28" rx="14" fill="#15182a"/>
+  <text x="124" y="214" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#8f9eff">Schibsted + Noto Sans</text>
 
   <!-- Arrow 1 -> 2 -->
-  <line x1="217" y1="136" x2="263" y2="136" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="240" y="124" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#93c5fd">HTTP / 206</text>
+  <line x1="220" y1="144" x2="262" y2="144" stroke="#5c70ff" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="241" y="132" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#8f9eff">HTTP 206</text>
 
   <!-- Step 2: FastAPI + SQLite -->
-  <rect x="268" y="48" width="195" height="176" rx="12" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
-  <text x="365" y="78" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#60a5fa">FastAPI + SQLite</text>
-  <text x="365" y="104" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">127.0.0.1:8000</text>
-  <text x="365" y="124" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">SQLite WAL Queue</text>
-  <text x="365" y="144" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">Range Audio Stream</text>
-  <text x="365" y="164" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#cbd5e1">Revision-Safe Edits</text>
-  <text x="365" y="198" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#94a3b8">Never loads ML weights</text>
+  <rect x="267" y="44" width="194" height="200" rx="20" fill="#0a0b0f" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5"/>
+  <text x="364" y="76" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#f5f6fa">FastAPI + SQLite</text>
+  <text x="364" y="106" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="12" fill="#a1a6b8">127.0.0.1:8000</text>
+  <text x="364" y="128" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="12" fill="#a1a6b8">SQLite WAL Queue</text>
+  <text x="364" y="150" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="12" fill="#a1a6b8">Range Audio Stream</text>
+  <text x="364" y="172" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="12" fill="#a1a6b8">Revision-Safe Edits</text>
+  <rect x="288" y="196" width="152" height="28" rx="14" fill="#111216"/>
+  <text x="364" y="214" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#a1a6b8">Zero ML weights in API</text>
 
   <!-- Arrow 2 -> 3 -->
-  <line x1="463" y1="136" x2="509" y2="136" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="486" y="124" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#93c5fd">Claim Job</text>
+  <line x1="461" y1="144" x2="503" y2="144" stroke="#5c70ff" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="482" y="132" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#8f9eff">Claim</text>
 
   <!-- Step 3: Isolated Worker & Child GPU Processes -->
-  <rect x="514" y="34" width="236" height="204" rx="12" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
-  <text x="632" y="60" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#34d399">Isolated Worker</text>
+  <rect x="508" y="30" width="244" height="228" rx="22" fill="#0a0b0f" stroke="#2fe6b0" stroke-opacity="0.5" stroke-width="1.5"/>
+  <rect x="508" y="30" width="244" height="228" rx="22" fill="url(#tealCard)"/>
+  <text x="630" y="60" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#2fe6b0">Isolated Worker</text>
 
-  <rect x="532" y="74" width="200" height="32" rx="6" fill="#0f172a" stroke="#475569"/>
-  <text x="632" y="94" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#e2e8f0">1. ffmpeg (16 kHz WAV + .m4a)</text>
+  <rect x="526" y="76" width="208" height="34" rx="10" fill="#111216" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="630" y="97" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="12" font-weight="500" fill="#f5f6fa">1. ffmpeg (16 kHz WAV + .m4a)</text>
 
-  <rect x="532" y="114" width="200" height="32" rx="6" fill="#0f172a" stroke="#475569"/>
-  <text x="632" y="134" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#e2e8f0">2. faster-whisper (child GPU)</text>
+  <rect x="526" y="118" width="208" height="34" rx="10" fill="#111216" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="630" y="139" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="12" font-weight="500" fill="#f5f6fa">2. faster-whisper (child GPU)</text>
 
-  <rect x="532" y="154" width="200" height="32" rx="6" fill="#0f172a" stroke="#475569"/>
-  <text x="632" y="174" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#e2e8f0">3. pyannote community-1 (child)</text>
+  <rect x="526" y="160" width="208" height="34" rx="10" fill="#111216" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="630" y="181" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="12" font-weight="500" fill="#f5f6fa">3. pyannote community-1 (child)</text>
 
-  <text x="632" y="214" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#94a3b8">4. Merge + Romanize (VRAM freed per stage)</text>
+  <rect x="526" y="208" width="208" height="28" rx="14" fill="#111216"/>
+  <text x="630" y="226" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#2fe6b0">4. Merge + Romanize (VRAM freed)</text>
 
   <!-- Arrow 3 -> 4 -->
-  <line x1="750" y1="136" x2="790" y2="136" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="752" y1="144" x2="792" y2="144" stroke="#5c70ff" stroke-width="2" marker-end="url(#arrow)"/>
 
-  <!-- Step 4: Local Storage & Exports -->
-  <rect x="795" y="48" width="133" height="176" rx="12" fill="#1e293b" stroke="#a78bfa" stroke-width="1.5"/>
-  <text x="861" y="78" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#a78bfa">Outputs</text>
-  <text x="861" y="110" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#f1f5f9">TXT</text>
-  <text x="861" y="134" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#f1f5f9">SRT</text>
-  <text x="861" y="158" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#f1f5f9">JSON</text>
-  <text x="861" y="182" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#f1f5f9">Markdown</text>
-  <text x="861" y="206" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#94a3b8">Mixed or Roman</text>
+  <!-- Step 4: Outputs -->
+  <rect x="797" y="44" width="135" height="200" rx="20" fill="#0a0b0f" stroke="#8b5cff" stroke-opacity="0.5" stroke-width="1.5"/>
+  <text x="864" y="76" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#c4b5fd">Outputs</text>
+  <text x="864" y="110" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#f5f6fa">TXT</text>
+  <text x="864" y="135" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#f5f6fa">SRT</text>
+  <text x="864" y="160" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#f5f6fa">JSON</text>
+  <text x="864" y="185" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#f5f6fa">Markdown</text>
+  <rect x="814" y="202" width="100" height="24" rx="12" fill="#111216"/>
+  <text x="864" y="218" text-anchor="middle" font-family="Schibsted Grotesk, Segoe UI, Arial, sans-serif" font-size="11" fill="#a1a6b8">Mixed or Roman</text>
 </svg>

@@ -14,6 +14,7 @@ export function ThemeToggle() {
 
   useEffect(() => {
     const root = document.documentElement;
+    root.dataset.theme = theme;
     if (theme === "dark") {
       root.classList.add("dark");
     } else {
@@ -28,7 +29,7 @@ export function ThemeToggle() {
       onClick={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
       title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-      className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+      className="cf-btn cf-btn-ghost cf-btn-sm"
     >
       {theme === "dark" ? <SunIcon /> : <MoonIcon />}
       <span className="hidden sm:inline">{theme === "dark" ? "Light" : "Dark"}</span>

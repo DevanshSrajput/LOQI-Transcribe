@@ -32,11 +32,11 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, WaveformPlayerPro
         container: containerRef.current,
         url: audioUrl,
         height: 44,
-        waveColor: "#94a3b8",
-        progressColor: "#2563eb",
-        cursorColor: "#1d4ed8",
+        waveColor: "#767d9a",
+        progressColor: "#2f46f5",
+        cursorColor: "#0e8a73",
         barWidth: 2,
-        barGap: 1,
+        barGap: 1.5,
         barRadius: 2,
         normalize: true,
       });
@@ -101,21 +101,21 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, WaveformPlayerPro
     return (
       <footer
         aria-label="Audio playback controls"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--header-border)] bg-[var(--header-bg)] backdrop-blur-md"
       >
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
           <button
             type="button"
             disabled={!ready}
             onClick={() => wsRef.current && void wsRef.current.playPause()}
             aria-label={playing ? "Pause audio (Space)" : "Play audio (Space)"}
-            className="inline-flex min-h-[38px] min-w-[80px] items-center justify-center gap-1.5 rounded-lg bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
+            className="cf-btn cf-btn-primary cf-btn-sm min-w-[88px]"
           >
             {playing ? <PauseIcon className="h-3.5 w-3.5" /> : <PlayIcon className="h-3.5 w-3.5" />}
             <span>{playing ? "Pause" : "Play"}</span>
           </button>
 
-          <span className="min-w-[96px] text-xs font-medium tabular-nums text-slate-700 dark:text-slate-300">
+          <span className="min-w-[96px] text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
             {formatDuration(currentMs)} / {formatDuration(totalMs)}
           </span>
 
@@ -128,7 +128,7 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, WaveformPlayerPro
             id="playback-rate"
             value={rate}
             onChange={(e) => setRate(Number(e.target.value))}
-            className="min-h-[34px] rounded border border-slate-300 bg-white px-2 py-1 text-xs font-medium dark:border-slate-700 dark:bg-slate-950"
+            className="cf-select h-9 text-xs"
           >
             <option value={0.75}>0.75x</option>
             <option value={1}>1x</option>

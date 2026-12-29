@@ -46,14 +46,13 @@ export function formatJobStatus(job: JobRecord | null): string {
   return "Running";
 }
 
-// High-contrast accessible badge styles (paired with text labels, never color alone)
+// High-contrast LOQI badge styles (always paired with speaker text labels)
 const SPEAKER_STYLES = [
-  "bg-blue-100 text-blue-900 border-blue-400 dark:bg-blue-950 dark:text-blue-100 dark:border-blue-600",
-  "bg-emerald-100 text-emerald-900 border-emerald-400 dark:bg-emerald-950 dark:text-emerald-100 dark:border-emerald-600",
-  "bg-amber-100 text-amber-950 border-amber-500 dark:bg-amber-950 dark:text-amber-100 dark:border-amber-600",
-  "bg-purple-100 text-purple-900 border-purple-400 dark:bg-purple-950 dark:text-purple-100 dark:border-purple-600",
-  "bg-rose-100 text-rose-900 border-rose-400 dark:bg-rose-950 dark:text-rose-100 dark:border-rose-600",
-  "bg-cyan-100 text-cyan-900 border-cyan-400 dark:bg-cyan-950 dark:text-cyan-100 dark:border-cyan-600",
+  "bg-[#eef0ff] text-[#2f46f5] border-[#2f46f5]/25 dark:bg-[#15182a] dark:text-[#8f9eff] dark:border-[#5c70ff]/35",
+  "bg-[rgba(14,138,115,0.12)] text-[#0e8a73] border-[#0e8a73]/30 dark:bg-[rgba(47,230,176,0.12)] dark:text-[#2fe6b0] dark:border-[#2fe6b0]/35",
+  "bg-[rgba(217,130,18,0.12)] text-[#a86209] border-[#d98212]/30 dark:bg-[rgba(255,176,32,0.13)] dark:text-[#ffb020] dark:border-[#ffb020]/35",
+  "bg-[rgba(139,92,255,0.12)] text-[#6d3ae8] border-[#8b5cff]/30 dark:bg-[rgba(139,92,255,0.18)] dark:text-[#c4b5fd] dark:border-[#8b5cff]/40",
+  "bg-[rgba(220,38,38,0.10)] text-[#c81e1e] border-[#dc2626]/25 dark:bg-[rgba(255,92,107,0.14)] dark:text-[#ff7a88] dark:border-[#ff6b7a]/35",
 ];
 
 export function speakerBadgeClass(index: number): string {

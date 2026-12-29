@@ -1,57 +1,684 @@
 @import "tailwindcss";
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
+@import "@fontsource/schibsted-grotesk/400.css";
+@import "@fontsource/schibsted-grotesk/500.css";
+@import "@fontsource/schibsted-grotesk/600.css";
+@import "@fontsource/schibsted-grotesk/700.css";
 @import "@fontsource/noto-sans-devanagari/400.css";
 @import "@fontsource/noto-sans-devanagari/500.css";
 @import "@fontsource/noto-sans-devanagari/600.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ==========================================================================
+   LOQI — electric-blue SaaS dashboard design system (from example_globals.css)
+   ========================================================================== */
+
 :root {
   color-scheme: light;
+  --font-schibsted: "Schibsted Grotesk";
+  --bg-app: #ffffff;
+  --bg-content: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #ffffff;
+  --bg-surface-hover: rgba(11, 16, 51, 0.04);
+  --bg-inset: #f4f5f8;
+  --border-default: rgba(11, 16, 51, 0.08);
+  --border-strong: rgba(11, 16, 51, 0.14);
+  --text-primary: #0b1033;
+  --text-secondary: #525874;
+  --text-muted: #767d9a;
+  --accent-coral: #2f46f5;
+  --accent-teal: #0e8a73;
+  --accent-amber: #d98212;
+  --accent-danger: #dc2626;
+  --card-bg: #ffffff;
+  --card-border: rgba(11, 16, 51, 0.09);
+  --card-shadow: 0 1px 2px rgba(11, 16, 51, 0.04);
+  --card-shadow-hover: 0 10px 28px -18px rgba(11, 16, 51, 0.18);
+  --header-bg: rgba(255, 255, 255, 0.9);
+  --header-border: rgba(11, 16, 51, 0.08);
+  --tint-coral: #eef0ff;
+  --tint-teal: rgba(14, 138, 115, 0.11);
+  --tint-amber: rgba(217, 130, 18, 0.12);
+  --tint-danger: rgba(220, 38, 38, 0.09);
+  --grad-coral: linear-gradient(155deg, #4b61ff, #2f46f5);
+  --grad-teal: linear-gradient(155deg, #16a085, #0e7c6a);
+  --shadow-coral: 0 12px 28px -14px rgba(47, 70, 245, 0.42);
+  --shadow-teal: 0 12px 26px -14px rgba(14, 124, 106, 0.34);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-base: 220ms;
+  --focus-ring: 0 0 0 2px #2f46f5;
 }
 
-:root.dark {
+:root[data-theme="dark"] {
   color-scheme: dark;
+  --bg-app: #000000;
+  --bg-content: #000000;
+  --bg-surface: #000000;
+  --bg-surface-elevated: #0c0d12;
+  --bg-surface-hover: rgba(255, 255, 255, 0.06);
+  --bg-inset: #111216;
+  --border-default: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text-primary: #f5f6fa;
+  --text-secondary: #a1a6b8;
+  --text-muted: #72778a;
+  --accent-coral: #5c70ff;
+  --accent-teal: #2fe6b0;
+  --accent-amber: #ffb020;
+  --accent-danger: #ff6b7a;
+  --card-bg: #0a0b0f;
+  --card-border: rgba(255, 255, 255, 0.1);
+  --card-shadow: none;
+  --card-shadow-hover: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  --header-bg: rgba(0, 0, 0, 0.88);
+  --header-border: rgba(255, 255, 255, 0.1);
+  --tint-coral: #15182a;
+  --tint-teal: rgba(47, 230, 176, 0.12);
+  --tint-amber: rgba(255, 176, 32, 0.13);
+  --tint-danger: rgba(255, 92, 107, 0.14);
+  --shadow-coral: 0 12px 28px -14px rgba(47, 70, 245, 0.45);
+  --shadow-teal: 0 12px 26px -14px rgba(47, 230, 176, 0.25);
 }
 
-body {
-  font-family: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
-  line-height: 1.6;
-  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+@layer base {
+  html {
+    font-family: var(--font-schibsted), "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: var(--font-schibsted), "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 300ms ease, color 300ms ease;
+  }
+
+  ::selection {
+    background: rgba(47, 70, 245, 0.22);
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--accent-coral);
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+  }
+
+  :where(a, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-coral);
+    outline-offset: 2px;
+  }
+
+  main [tabindex],
+  main button,
+  main textarea,
+  main input {
+    scroll-margin-bottom: 6.5rem;
+  }
 }
 
 .devanagari-text {
-  font-family: "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
-  line-height: 1.8;
+  font-family: "Noto Sans Devanagari", var(--font-schibsted), system-ui, sans-serif;
+  line-height: 1.82;
 }
 
-button,
-a,
-select {
-  cursor: pointer;
+@layer components {
+  .loqi-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--header-border);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .cf-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: var(--card-shadow);
+    transition: box-shadow 260ms var(--ease-out), border-color 220ms ease, background 300ms ease;
+  }
+
+  .cf-heading {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.15;
+  }
+
+  .cf-subhead {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin: 3px 0 0;
+  }
+
+  .cf-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--text-secondary);
+  }
+
+  .cf-input {
+    width: 100%;
+    height: 42px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 0 14px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 180ms ease, box-shadow 180ms ease, background 300ms ease;
+  }
+
+  .cf-input::placeholder,
+  .cf-textarea::placeholder {
+    color: var(--text-muted);
+    font-weight: 450;
+  }
+
+  .cf-input:hover:not(:focus):not(:disabled),
+  .cf-textarea:hover:not(:focus):not(:disabled) {
+    border-color: var(--accent-coral);
+  }
+
+  .cf-input:focus,
+  .cf-textarea:focus {
+    border-color: var(--accent-coral);
+    box-shadow: var(--focus-ring);
+  }
+
+  .cf-textarea {
+    width: 100%;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.7;
+    color: var(--text-primary);
+    outline: none;
+    resize: vertical;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .cf-select {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 42px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 0 34px 0 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    outline: none;
+    background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2372778a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .cf-select:focus {
+    border-color: var(--accent-coral);
+    box-shadow: var(--focus-ring);
+  }
+
+  .cf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 20px;
+    border-radius: 999px;
+    border: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, transform 140ms var(--ease-out), opacity 150ms ease;
+  }
+
+  .cf-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .cf-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .cf-btn-primary {
+    background-color: #2f46f5;
+    color: #ffffff;
+  }
+
+  .cf-btn-primary:hover:not(:disabled) {
+    background-color: #2338da;
+  }
+
+  .cf-btn-secondary {
+    background-color: var(--tint-coral);
+    color: var(--accent-coral);
+  }
+
+  .cf-btn-ghost {
+    background-color: var(--bg-inset);
+    color: var(--text-primary);
+  }
+
+  .cf-btn-ghost:hover:not(:disabled) {
+    background-color: var(--bg-surface-hover);
+  }
+
+  .cf-btn-danger {
+    background-color: var(--tint-danger);
+    color: var(--accent-danger);
+  }
+
+  .cf-btn-danger:hover:not(:disabled) {
+    background-color: #dc2626;
+    color: #ffffff;
+  }
+
+  .cf-btn-sm {
+    height: 34px;
+    padding: 0 14px;
+    font-size: 12.5px;
+    gap: 6px;
+  }
+
+  .cf-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: none;
+    background-color: var(--bg-inset);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background-color 150ms ease, transform 140ms var(--ease-out);
+  }
+
+  .cf-icon-btn:hover {
+    background-color: var(--bg-surface-hover);
+  }
+
+  .cf-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .cf-badge-teal {
+    background: var(--tint-teal);
+    color: var(--accent-teal);
+  }
+
+  .cf-badge-coral {
+    background: var(--tint-coral);
+    color: var(--accent-coral);
+  }
+
+  .cf-badge-amber {
+    background: var(--tint-amber);
+    color: var(--accent-amber);
+  }
+
+  .cf-badge-danger {
+    background: var(--tint-danger);
+    color: var(--accent-danger);
+  }
+
+  .cf-badge-neutral {
+    background: var(--bg-inset);
+    color: var(--text-secondary);
+  }
+
+  .cf-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.5;
+  }
+
+  .cf-alert-error {
+    background: var(--tint-danger);
+    border: 1px solid rgba(220, 38, 38, 0.25);
+    color: var(--accent-danger);
+  }
+
+  .cf-alert-amber {
+    background: var(--tint-amber);
+    border: 1px solid rgba(217, 130, 18, 0.28);
+    color: var(--accent-amber);
+  }
+
+  .cf-table-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+  }
+
+  .cf-table-wrap {
+    overflow-x: auto;
+  }
+
+  .cf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .cf-table th {
+    text-align: left;
+    padding: 12px 20px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+
+  .cf-table td {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-default);
+    color: var(--text-secondary);
+    vertical-align: middle;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cf-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .cf-table tbody tr {
+    transition: background 160ms ease;
+  }
+
+  .cf-table tbody tr:hover {
+    background: var(--bg-surface-hover);
+  }
+
+  /* ── Signature LOQI KPI strip ──────────────────────────────────────── */
+  .cf-kpi-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (max-width: 960px) {
+    .cf-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .cf-kpi-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .cf-kpi {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 24px;
+    padding: 20px 22px;
+    min-height: 124px;
+  }
+
+  .cf-kpi-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    opacity: 0.9;
+  }
+
+  .cf-kpi-value {
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    margin-top: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cf-kpi-coral {
+    background: var(--grad-coral);
+    box-shadow: var(--shadow-coral);
+    color: #ffffff;
+  }
+
+  .cf-kpi-teal {
+    background: var(--grad-teal);
+    box-shadow: var(--shadow-teal);
+    color: #ffffff;
+  }
+
+  .cf-kpi-white {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--card-shadow);
+    color: var(--text-primary);
+  }
+
+  .cf-kpi-white .cf-kpi-label {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  /* ── Segmented control ─────────────────────────────────────────────── */
+  .cf-seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--bg-inset);
+  }
+
+  .cf-seg-item {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background var(--dur-base) ease, color var(--dur-base) ease;
+  }
+
+  .cf-seg-item.active {
+    background: var(--accent-coral);
+    color: #ffffff;
+  }
+
+  /* ── Meter & Upload Card ───────────────────────────────────────────── */
+  .cf-meter {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--bg-inset);
+    overflow: hidden;
+  }
+
+  .cf-meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-teal), #2fe6b0);
+    transition: width 500ms var(--ease-out);
+  }
+
+  .cf-add-card-lg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 260px;
+    padding: 40px 28px;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 26px;
+    background: var(--card-bg);
+    text-align: center;
+    transition: border-color var(--dur-base) ease, background var(--dur-base) ease;
+  }
+
+  .cf-add-card-lg:hover {
+    border-color: var(--accent-coral);
+    background: var(--bg-surface-hover);
+  }
+
+  .cf-add-card-plus {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    border: 1.5px dashed var(--border-strong);
+    background: var(--tint-coral);
+    color: var(--accent-coral);
+  }
+
+  .cf-add-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .cf-add-card-tags span {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-inset);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 650;
+  }
+
+  /* ── Modals ────────────────────────────────────────────────────────── */
+  .cf-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+    overflow-y: auto;
+    background: rgba(10, 13, 19, 0.58);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    animation: cfFadeIn var(--dur-base) var(--ease-out);
+  }
+
+  .cf-modal {
+    width: min(560px, 100%);
+    padding: 26px;
+    border: 1px solid var(--card-border);
+    border-radius: 26px;
+    background: var(--bg-surface-elevated);
+    box-shadow: 0 24px 80px rgba(10, 13, 19, 0.38);
+  }
+
+  /* ── Stepper links ─────────────────────────────────────────────────── */
+  .cf-sec-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: transparent;
+    border: 1px solid var(--border-default);
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .cf-sec-link.active {
+    background: var(--tint-coral);
+    border-color: rgba(47, 70, 245, 0.35);
+    color: var(--text-primary);
+  }
+
+  .cf-sec-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--bg-inset);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .cf-sec-link.active .cf-sec-num {
+    background: var(--grad-coral);
+    color: #ffffff;
+  }
+
+  .cf-sec-link.done .cf-sec-num {
+    background: var(--grad-teal);
+    color: #ffffff;
+  }
 }
 
-button:disabled {
-  cursor: not-allowed;
-}
-
-*:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-}
-
-.dark *:focus-visible {
-  outline-color: #60a5fa;
-}
-
-/* Keep keyboard-focused elements clear of the sticky bottom audio player */
-main [tabindex],
-main button,
-main textarea,
-main input {
-  scroll-margin-bottom: 6.5rem;
+@keyframes cfFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
