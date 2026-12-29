@@ -88,3 +88,25 @@ cd frontend; npm run dev
 
 Transcribe a recording directly from the terminal with optional speaker names:
 
+```powershell
+.\.venv\Scripts\python.exe -m backend.pipeline call.aac --out call.srt --language hinglish --speakers "SalesPerson,Customer"
+```
+
+Rename speakers in an already-generated `.json` or `.txt` transcript without re-running models:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.pipeline rename data\phase0\transcripts\2.json --out 2_renamed.txt --map "1=Customer,2=SalesPerson"
+```
+
+### Optional: LAN Mode (Trusted Local Network)
+
+By default the app binds only to `127.0.0.1`. To share on a trusted Wi-Fi/LAN, set `LAN_MODE=1` and a non-empty `LAN_PASSCODE` before running `start.ps1`:
+
+```powershell
+$env:LAN_MODE = "1"
+$env:LAN_PASSCODE = "your-passcode"
+powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
+```
+
+---
+
