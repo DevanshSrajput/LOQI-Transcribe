@@ -36,3 +36,31 @@
 
 ### First-Time Setup
 
+1. **Install Python environment & CUDA/ML dependencies:**
+   ```powershell
+   uv sync
+   ```
+2. **Build the offline-ready frontend** (bundles `Noto Sans Devanagari` locally):
+   ```powershell
+   cd frontend
+   npm ci
+   npm run build
+   cd ..
+   ```
+3. **Download & cache models once while online** (skip if `~/.cache/huggingface/token` is already configured, or copy `.config/env.example` to `.env` and add `HF_TOKEN`):
+   ```powershell
+   .\.venv\Scripts\python.exe scripts\setup_models.py
+   ```
+
+---
+
+## How to Run
+
+### Option 1: Single Command (Recommended)
+
+Launch the API, built web UI, and background worker together:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
+```
+
