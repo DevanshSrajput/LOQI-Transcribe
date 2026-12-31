@@ -14,6 +14,8 @@ import { UploadDialog } from "./UploadDialog";
 
 interface LibraryViewProps {
   onOpenRecording: (id: string) => void;
+  onHome?: () => void;
+  initialUploadOpen?: boolean;
 }
 
 type StatusFilter = "all" | "done" | "active" | "failed";
@@ -25,12 +27,16 @@ const LANG_LABELS: Record<string, string> = {
   hinglish: "Hinglish",
 };
 
-export function LibraryView({ onOpenRecording }: LibraryViewProps) {
+export function LibraryView({
+  onOpenRecording,
+  onHome,
+  initialUploadOpen = false,
+}: LibraryViewProps) {
   const [recordings, setRecordings] = useState<RecordingItem[]>([]);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadOpen, setUploadOpen] = useState(initialUploadOpen);
   const [droppedFile, setDroppedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<RecordingItem | null>(null);
@@ -52,6 +58,12 @@ export function LibraryView({ onOpenRecording }: LibraryViewProps) {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    if (initialUploadOpen && window.location.search.includes("upload=1")) {
+      window.history.replaceState({}, "", "/library");
+    }
+  }, [initialUploadOpen]);
 
   useEffect(() => {
     void refresh();
@@ -137,13 +149,31 @@ export function LibraryView({ onOpenRecording }: LibraryViewProps) {
       <header className="loqi-header">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
-            <img
-              src="/logo.svg"
-              alt="LOQI Transcribe logo"
-              width={40}
-              height={40}
-              className="h-10 w-10 shrink-0 rounded-xl border border-[var(--border-default)] shadow-xs"
-            />
+            {onHome ? (
+              <button
+                type="button"
+                onClick={onHome}
+                className="shrink-0 rounded-xl border border-[var(--border-default)] p-0 shadow-xs transition hover:opacity-90"
+                title="Back to Landing Page"
+                aria-label="Back to Landing Page"
+              >
+                <img
+                  src="/logo.svg"
+                  alt="LOQI Transcribe logo"
+                  width={40}
+                  height={40}
+                  className="block h-10 w-10 rounded-xl"
+                />
+              </button>
+            ) : (
+              <img
+                src="/logo.svg"
+                alt="LOQI Transcribe logo"
+                width={40}
+                height={40}
+                className="h-10 w-10 shrink-0 rounded-xl border border-[var(--border-default)] shadow-xs"
+              />
+            )}
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
@@ -176,6 +206,15 @@ export function LibraryView({ onOpenRecording }: LibraryViewProps) {
           </div>
 
           <div className="flex items-center gap-2.5">
+            {onHome && (
+              <button
+                type="button"
+                onClick={onHome}
+                className="cf-btn cf-btn-ghost cf-btn-sm"
+              >
+                Overview
+              </button>
+            )}
             <ThemeToggle />
             <button
               type="button"
