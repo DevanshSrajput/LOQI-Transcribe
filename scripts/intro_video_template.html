@@ -1,0 +1,2231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LOQI Transcribe — Product Launch Film (16:9)</title>
+<style>
+  @font-face {
+    font-family: "Schibsted Grotesk";
+    src: url("data:font/woff2;base64,{{FONT_SG_400}}") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Schibsted Grotesk";
+    src: url("data:font/woff2;base64,{{FONT_SG_500}}") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Schibsted Grotesk";
+    src: url("data:font/woff2;base64,{{FONT_SG_600}}") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Schibsted Grotesk";
+    src: url("data:font/woff2;base64,{{FONT_SG_700}}") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Noto Sans Devanagari";
+    src: url("data:font/woff2;base64,{{FONT_DEVA_400}}") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Noto Sans Devanagari";
+    src: url("data:font/woff2;base64,{{FONT_DEVA_600}}") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #040614;
+    font-family: "Schibsted Grotesk", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+    color: #f5f6fa;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+  }
+
+  body.render #player-chrome {
+    display: none !important;
+  }
+
+  #viewport {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  body:not(.render) #viewport {
+    padding-bottom: 84px;
+  }
+
+  #wrap {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: center center;
+    flex-shrink: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  body.render #wrap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none !important;
+  }
+
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #070b24;
+  }
+
+  .shot {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    display: none;
+  }
+
+  .cam {
+    position: absolute;
+    inset: 0;
+    transform-origin: 960px 540px;
+  }
+
+  .deva {
+    font-family: "Noto Sans Devanagari", "Schibsted Grotesk", sans-serif;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Common Vector UI Primitives ── */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1;
+  }
+
+  .loqi-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(47, 70, 245, 0.45);
+  }
+
+  /* ── Shot 1: Cold Open ── */
+  #shot1 {
+    background: #070b24;
+  }
+
+  #s1-canvas {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+  }
+
+  .s1-words {
+    position: absolute;
+    top: 472px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 34px;
+    font-size: 86px;
+    font-weight: 500;
+    letter-spacing: -0.048em;
+    line-height: 1.05;
+    color: #c9d2ff;
+  }
+
+  .s1-morph-pill {
+    position: absolute;
+    top: 540px;
+    left: 960px;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(47, 70, 245, 0.34), rgba(39, 196, 255, 0.22));
+    border: 1.5px solid rgba(143, 160, 255, 0.42);
+    color: #ffffff;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .s1-brand {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .s1-title {
+    margin-top: 38px;
+    font-size: 112px;
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+    color: #ffffff;
+  }
+
+  .s1-sub {
+    margin-top: 24px;
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: #c3c9ee;
+  }
+
+  /* ── Shot 2: Drop B-Roll & Upload Modal ── */
+  #shot2 {
+    background: #f3f5ff;
+    color: #0b1033;
+  }
+
+  .s2-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(rgba(47, 70, 245, 0.18) 1.5px, transparent 1.5px);
+    background-size: 36px 36px;
+    opacity: 0.55;
+  }
+
+  .s2-caption {
+    position: absolute;
+    top: 86px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 40px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    color: #0b1033;
+  }
+
+  .s2-shape {
+    position: absolute;
+    background: #ffffff;
+    border: 1.5px solid rgba(11, 16, 51, 0.11);
+    box-shadow: 0 38px 90px -28px rgba(11, 16, 51, 0.22);
+    overflow: hidden;
+  }
+
+  .s2-drop-inner {
+    position: absolute;
+    inset: 28px;
+    border: 2.5px dashed rgba(47, 70, 245, 0.42);
+    border-radius: 26px;
+    background: #f8f9ff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
+  }
+
+  .s2-file-chip {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 26px;
+    border-radius: 22px;
+    background: #0b1033;
+    color: #ffffff;
+    box-shadow: 0 24px 48px -14px rgba(11, 16, 51, 0.48);
+    white-space: nowrap;
+  }
+
+  .s2-modal-inner {
+    position: absolute;
+    inset: 0;
+    padding: 44px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .s2-field-label {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #767d9a;
+    margin-bottom: 10px;
+  }
+
+  .s2-langs {
+    display: flex;
+    gap: 12px;
+  }
+
+  .s2-lang-pill {
+    padding: 14px 26px;
+    border-radius: 999px;
+    background: #f4f5f8;
+    color: #525874;
+    font-size: 21px;
+    font-weight: 600;
+  }
+
+  .s2-input {
+    height: 66px;
+    border-radius: 16px;
+    background: #f4f5f8;
+    border: 1.5px solid rgba(11, 16, 51, 0.1);
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    font-size: 24px;
+    font-weight: 500;
+    color: #0b1033;
+  }
+
+  .s2-start-btn {
+    margin-top: auto;
+    align-self: flex-end;
+    padding: 18px 36px;
+    border-radius: 999px;
+    background: #2f46f5;
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 16px 34px -10px rgba(47, 70, 245, 0.55);
+  }
+
+  /* ── Shot 3: 3D Perspective Hardware Pipeline ── */
+  #shot3 {
+    background: #070b24;
+    color: #ffffff;
+  }
+
+  .s3-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(143, 160, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(143, 160, 255, 0.08) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 75% 75% at 55% 50%, #000 35%, transparent 85%);
+  }
+
+  .s3-copy {
+    position: absolute;
+    top: 150px;
+    left: 130px;
+    width: 560px;
+  }
+
+  .s3-copy h2 {
+    font-size: 74px;
+    font-weight: 500;
+    letter-spacing: -0.048em;
+    line-height: 1.02;
+    color: #ffffff;
+  }
+
+  .s3-copy p {
+    margin-top: 28px;
+    font-size: 26px;
+    line-height: 1.5;
+    color: #aeb6e8;
+  }
+
+  .s3-stage-3d {
+    position: absolute;
+    top: 140px;
+    left: 690px;
+    width: 1120px;
+    height: 820px;
+    perspective: 1400px;
+  }
+
+  .s3-layer {
+    position: absolute;
+    top: 160px;
+    left: 120px;
+    width: 820px;
+    height: 480px;
+    border-radius: 34px;
+    padding: 40px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform-style: preserve-3d;
+    box-shadow: 0 36px 90px -20px rgba(0, 0, 0, 0.65);
+  }
+
+  /* ── Shot 4: Close-up Workspace & Dual-Script Toggle ── */
+  #shot4 {
+    background: #ffffff;
+    color: #0b1033;
+  }
+
+  .s4-frame {
+    position: absolute;
+    top: 72px;
+    left: 140px;
+    width: 1640px;
+    height: 936px;
+    border-radius: 32px;
+    border: 1.5px solid rgba(11, 16, 51, 0.1);
+    background: #ffffff;
+    box-shadow: 0 36px 96px -34px rgba(11, 16, 51, 0.18);
+    overflow: hidden;
+  }
+
+  .s4-topbar {
+    height: 92px;
+    padding: 0 40px;
+    border-bottom: 1px solid rgba(11, 16, 51, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+  }
+
+  .s4-seg {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: 150px 150px;
+    padding: 6px;
+    border-radius: 999px;
+    background: #f4f5f8;
+    border: 1px solid rgba(11, 16, 51, 0.08);
+  }
+
+  .s4-seg-pill {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    border-radius: 999px;
+    background: #2f46f5;
+    box-shadow: 0 8px 18px -6px rgba(47, 70, 245, 0.5);
+  }
+
+  .s4-seg span {
+    position: relative;
+    z-index: 1;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  .s4-wave-card {
+    margin: 28px 40px 0;
+    padding: 26px 32px;
+    border-radius: 24px;
+    background: #f8f9fc;
+    border: 1px solid rgba(11, 16, 51, 0.07);
+  }
+
+  .s4-bars {
+    position: relative;
+    height: 92px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .s4-bar {
+    flex: 1;
+    border-radius: 999px;
+    background: rgba(11, 16, 51, 0.14);
+  }
+
+  .s4-playhead {
+    position: absolute;
+    top: -10px;
+    bottom: -10px;
+    width: 3px;
+    border-radius: 3px;
+    background: #2f46f5;
+  }
+
+  .s4-turns {
+    margin: 26px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .s4-turn {
+    padding: 28px 34px;
+    border-radius: 24px;
+    border: 1.5px solid rgba(11, 16, 51, 0.09);
+    background: #ffffff;
+  }
+
+  .s4-spk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  /* ── Shot 5: Speaker Renaming B-Roll ── */
+  #shot5 {
+    background: #e8ebff;
+    color: #0b1033;
+  }
+
+  .s5-list {
+    position: absolute;
+    top: 190px;
+    left: 140px;
+    width: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .s5-row {
+    padding: 28px 32px;
+    border-radius: 26px;
+    background: #ffffff;
+    border: 1px solid rgba(11, 16, 51, 0.08);
+    box-shadow: 0 18px 40px -24px rgba(11, 16, 51, 0.22);
+  }
+
+  .s5-morph-card {
+    position: absolute;
+    background: #ffffff;
+    border: 1.5px solid rgba(47, 70, 245, 0.2);
+    box-shadow: 0 36px 88px -28px rgba(47, 70, 245, 0.32);
+    overflow: hidden;
+  }
+
+  .s5-caption {
+    position: absolute;
+    bottom: 84px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 42px;
+    font-weight: 500;
+    letter-spacing: -0.032em;
+    color: #0b1033;
+  }
+
+  /* ── Shot 6: Benchmark & Data Chart Morph ── */
+  #shot6 {
+    background: #070b24;
+    color: #ffffff;
+  }
+
+  .s6-kpis {
+    position: absolute;
+    top: 120px;
+    left: 140px;
+    right: 140px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+
+  .s6-kpi {
+    border-radius: 30px;
+    padding: 36px 40px;
+    min-height: 256px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .s6-chart-wrap {
+    position: absolute;
+    top: 430px;
+    left: 140px;
+    right: 140px;
+    height: 530px;
+    border-radius: 34px;
+    background: #0e1336;
+    border: 1.5px solid rgba(143, 160, 255, 0.16);
+    padding: 40px 54px;
+  }
+
+  /* ── Shot 7: 4-Format Export Stack & Windows .EXE Tray ── */
+  #shot7 {
+    background: #f4f5f8;
+    color: #0b1033;
+  }
+
+  .s7-title {
+    position: absolute;
+    top: 110px;
+    left: 140px;
+    font-size: 62px;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.04;
+  }
+
+  .s7-fan-card {
+    position: absolute;
+    top: 320px;
+    left: 200px;
+    width: 390px;
+    height: 490px;
+    border-radius: 32px;
+    padding: 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform-origin: 50% 90%;
+    box-shadow: 0 32px 72px -24px rgba(11, 16, 51, 0.28);
+  }
+
+  .s7-tray-card {
+    position: absolute;
+    top: 260px;
+    right: 140px;
+    width: 680px;
+    border-radius: 34px;
+    background: #0b1033;
+    color: #ffffff;
+    padding: 42px;
+    box-shadow: 0 42px 92px -24px rgba(11, 16, 51, 0.52);
+  }
+
+  /* ── Shot 8: Closing Anthem & Brand Hold ── */
+  #shot8 {
+    background: #2f46f5;
+    color: #ffffff;
+  }
+
+  .s8-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 120px;
+  }
+
+  /* ── macOS Vector Cursor & Click Ripple ── */
+  #cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 48px;
+    height: 48px;
+    z-index: 60;
+    pointer-events: none;
+    transform-origin: 4px 4px;
+    filter: drop-shadow(0 6px 14px rgba(7, 11, 36, 0.35));
+    display: none;
+  }
+
+  #click-ripple {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 72px;
+    height: 72px;
+    margin: -36px 0 0 -36px;
+    border-radius: 999px;
+    border: 3px solid #2f46f5;
+    z-index: 59;
+    pointer-events: none;
+    display: none;
+  }
+
+  /* ── Interactive Preview Player Dock (hidden in ?render mode) ── */
+  #player-chrome {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    width: min(1180px, calc(100vw - 24px));
+    padding: 10px 16px;
+    border-radius: 20px;
+    background: rgba(11, 16, 51, 0.92);
+    border: 1px solid rgba(143, 160, 255, 0.24);
+    backdrop-filter: blur(16px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 100;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  }
+
+  .pc-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .pc-btn {
+    height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .pc-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .pc-btn-primary {
+    background: #2f46f5;
+  }
+
+  .pc-btn-primary:hover {
+    background: #445bff;
+  }
+
+  .pc-scrub {
+    position: relative;
+    flex: 1;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .pc-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .pc-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38d6a4, #5c70ff);
+  }
+
+  .pc-shots {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .pc-shots::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pc-shot-chip {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: transparent;
+    color: #aeb6e8;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .pc-shot-chip.is-active {
+    background: #38d6a4;
+    border-color: #38d6a4;
+    color: #070b24;
+  }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="wrap">
+    <div id="stage">
+
+      <!-- ════════════════════ SHOT 1: COLD OPEN ════════════════════ -->
+      <section class="shot" id="shot1">
+        <canvas id="s1-canvas" width="1920" height="1080"></canvas>
+        <div class="cam" id="s1-cam">
+          <div class="s1-words" id="s1-words">
+            <span id="s1-w1">Meetings.</span>
+            <span id="s1-w2">Voice notes.</span>
+            <span id="s1-w3">Sales calls.</span>
+          </div>
+          <div class="s1-morph-pill" id="s1-morph">
+            <span id="s1-morph-label" style="font-size:24px;font-weight:600;letter-spacing:-0.015em;">AAC · MP3 · WAV · MP4</span>
+          </div>
+          <div class="s1-brand" id="s1-brand">
+            <div class="loqi-mark" id="s1-logo" style="width:144px;height:144px;">
+              <svg width="144" height="144" viewBox="0 0 960 960" fill="none">
+                <path fill="#FFFFFF" d="M220 0H740C868 0 960 92 960 220V740C960 868 868 960 740 960H220C92 960 0 868 0 740V220C0 92 92 0 220 0Z"/>
+                <path fill="#1D4ED8" d="M719 566L763 826L521 705A287 287 0 1 1 719 566ZM469 248A174 174 0 1 0 469 596A174 174 0 1 0 469 248Z"/>
+              </svg>
+            </div>
+            <h1 class="s1-title" id="s1-title">LOQI Transcribe</h1>
+            <p class="s1-sub" id="s1-sub">Hindi, English &amp; Hinglish speech intelligence — 100% on your machine.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════ SHOT 2: UPLOAD DROP B-ROLL ════════════════════ -->
+      <section class="shot" id="shot2">
+        <div class="s2-grid-bg"></div>
+        <div class="cam" id="s2-cam">
+          <p class="s2-caption" id="s2-cap">Drop any recording. Start in two clicks.</p>
+
+          <div class="s2-shape" id="s2-shape">
+            <div class="s2-drop-inner" id="s2-drop-inner">
+              <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#2f46f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <div style="font-size:28px;font-weight:600;color:#0b1033;letter-spacing:-0.02em;">Drop audio or video to transcribe locally</div>
+              <div style="font-size:19px;color:#767d9a;">AAC · MP3 · WAV · M4A · MP4 · MKV</div>
+            </div>
+
+            <div class="s2-modal-inner" id="s2-modal-inner">
+              <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(11,16,51,0.08);padding-bottom:20px;">
+                <div>
+                  <div style="font-size:28px;font-weight:600;letter-spacing:-0.025em;">New Local Transcription</div>
+                  <div class="mono" style="margin-top:4px;font-size:17px;color:#2f46f5;">sales_call_hinglish.aac · 15.9 min</div>
+                </div>
+                <span class="pill" style="background:#eef0ff;color:#2f46f5;font-size:16px;padding:10px 18px;">GPU Queued</span>
+              </div>
+
+              <div>
+                <div class="s2-field-label">Language Profile</div>
+                <div class="s2-langs">
+                  <div class="s2-lang-pill" id="s2-l-auto">Auto</div>
+                  <div class="s2-lang-pill" id="s2-l-hi">Hindi</div>
+                  <div class="s2-lang-pill" id="s2-l-en">English</div>
+                  <div class="s2-lang-pill" id="s2-l-hg">Hinglish</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="s2-field-label">Speaker Labels (Optional)</div>
+                <div class="s2-input" id="s2-spk-box">
+                  <span id="s2-spk-typed"></span>
+                  <span id="s2-caret" style="display:inline-block;width:2.5px;height:28px;background:#2f46f5;margin-left:2px;"></span>
+                </div>
+              </div>
+
+              <div class="s2-start-btn" id="s2-start-btn">
+                <span>Start Transcription</span>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="s2-file-chip" id="s2-chip">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38d6a4" stroke-width="2.2" stroke-linecap="round">
+              <path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>
+            </svg>
+            <div>
+              <div style="font-size:20px;font-weight:600;">sales_call_hinglish.aac</div>
+              <div class="mono" style="font-size:14px;color:#aeb6e8;">15.9 min · Local File</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════ SHOT 3: 3D PERSPECTIVE HARDWARE PIPELINE ════════════════════ -->
+      <section class="shot" id="shot3">
+        <div class="s3-grid"></div>
+        <div class="cam" id="s3-cam">
+          <div class="s3-copy" id="s3-copy">
+            <h2>Three stages.<br/>One 6 GB GPU.</h2>
+            <p>Each stage runs sequentially and clears CUDA memory before the next begins — built for single-laptop GPUs with zero cloud upload.</p>
+            <div class="pill" style="margin-top:34px;background:rgba(56,214,164,0.14);color:#38d6a4;border:1px solid rgba(56,214,164,0.35);">
+              <span>NVIDIA RTX 3050 6 GB Verified</span>
+            </div>
+          </div>
+
+          <div class="s3-stage-3d" id="s3-3d">
+            <!-- Layer 1: Prepare -->
+            <div class="s3-layer" id="s3-l1" style="background:#10173f;border:1.5px solid rgba(143,160,255,0.28);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="mono" style="font-size:18px;color:#38d6a4;font-weight:700;">STAGE 01 · PREPARE</span>
+                <span id="s3-l1-badge" class="pill" style="background:rgba(56,214,164,0.16);color:#38d6a4;font-size:17px;">16 kHz Mono WAV</span>
+              </div>
+              <div style="font-size:44px;font-weight:600;letter-spacing:-0.03em;">ffmpeg Normalization</div>
+              <div class="mono" style="font-size:20px;color:#aeb6e8;">-ar 16000 -ac 1 -c:a pcm_s16le · Offline decode</div>
+            </div>
+
+            <!-- Layer 2: Batched ASR -->
+            <div class="s3-layer" id="s3-l2" style="background:#172264;border:1.5px solid rgba(92,112,255,0.52);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="mono" style="font-size:18px;color:#27c4ff;font-weight:700;">STAGE 02 · BATCHED ASR</span>
+                <span class="pill mono" style="background:rgba(39,196,255,0.16);color:#27c4ff;font-size:17px;">3,451 MiB VRAM</span>
+              </div>
+              <div style="font-size:44px;font-weight:600;letter-spacing:-0.03em;">faster-whisper large-v3</div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:18px;color:#c9d2ff;">
+                  <span>int8_float16 · batch_size=4</span>
+                  <span class="mono" id="s3-asr-pct">0%</span>
+                </div>
+                <div style="height:14px;border-radius:999px;background:rgba(255,255,255,0.14);overflow:hidden;">
+                  <div id="s3-asr-bar" style="height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#27c4ff,#38d6a4);"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Layer 3: Diarization -->
+            <div class="s3-layer" id="s3-l3" style="background:#ffffff;color:#0b1033;border:1.5px solid #ffffff;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="mono" style="font-size:18px;color:#2f46f5;font-weight:700;">STAGE 03 · DIARIZATION</span>
+                <span class="pill" style="background:#eef0ff;color:#2f46f5;font-size:17px;">pyannote community-1</span>
+              </div>
+              <div style="font-size:44px;font-weight:600;letter-spacing:-0.03em;">Word-Aligned Speakers</div>
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;align-items:center;gap:14px;">
+                  <span style="width:128px;font-size:17px;font-weight:700;color:#2f46f5;">Speaker 1</span>
+                  <div id="s3-spk1-track" style="flex:1;height:18px;border-radius:999px;background:#eef0ff;overflow:hidden;display:flex;gap:8px;padding:3px;">
+                    <div style="width:28%;background:#2f46f5;border-radius:999px;"></div>
+                    <div style="width:36%;margin-left:14%;background:#2f46f5;border-radius:999px;"></div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:14px;">
+                  <span style="width:128px;font-size:17px;font-weight:700;color:#0e8a73;">Speaker 2</span>
+                  <div id="s3-spk2-track" style="flex:1;height:18px;border-radius:999px;background:rgba(14,138,115,0.12);overflow:hidden;display:flex;gap:8px;padding:3px;">
+                    <div style="width:22%;margin-left:18%;background:#0e8a73;border-radius:999px;"></div>
+                    <div style="width:32%;margin-left:18%;background:#0e8a73;border-radius:999px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════ SHOT 4: CLOSE-UP WORKSPACE & DUAL-SCRIPT TOGGLE ════════════════════ -->
+      <section class="shot" id="shot4">
+        <div class="cam" id="s4-cam">
+          <div class="s4-frame">
+            <div class="s4-topbar">
+              <div style="display:flex;align-items:center;gap:16px;">
+                <svg width="40" height="40" viewBox="0 0 960 960" fill="none">
+                  <path fill="#EEF0FF" d="M220 0H740C868 0 960 92 960 220V740C960 868 868 960 740 960H220C92 960 0 868 0 740V220C0 92 92 0 220 0Z"/>
+                  <path fill="#1D4ED8" d="M719 566L763 826L521 705A287 287 0 1 1 719 566ZM469 248A174 174 0 1 0 469 596A174 174 0 1 0 469 248Z"/>
+                </svg>
+                <div>
+                  <div style="font-size:24px;font-weight:600;letter-spacing:-0.02em;">sales_call_hinglish.aac</div>
+                  <div class="mono" style="font-size:15px;color:#767d9a;">Hinglish · 2 Speakers · Synced Audio</div>
+                </div>
+              </div>
+
+              <div class="s4-seg" id="s4-seg">
+                <div class="s4-seg-pill" id="s4-seg-pill"></div>
+                <span id="s4-tab-mixed">Mixed</span>
+                <span id="s4-tab-roman">Roman</span>
+              </div>
+            </div>
+
+            <div class="s4-wave-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div style="width:42px;height:42px;border-radius:999px;background:#2f46f5;color:#fff;display:flex;align-items:center;justify-content:center;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                  </div>
+                  <span style="font-size:19px;font-weight:600;">Waveform Scrub</span>
+                </div>
+                <span class="mono" id="s4-clock" style="font-size:22px;font-weight:600;color:#2f46f5;">00:38 / 15:54</span>
+              </div>
+              <div class="s4-bars" id="s4-bars"></div>
+            </div>
+
+            <div class="s4-turns">
+              <div class="s4-turn" id="s4-t1">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                  <span class="s4-spk-badge" style="background:#eef0ff;color:#2f46f5;">Speaker 1</span>
+                  <span class="mono" style="font-size:17px;color:#767d9a;">00:38.2 – 00:43.5</span>
+                </div>
+                <p id="s4-p1-deva" class="deva" style="font-size:32px;line-height:1.65;color:#0b1033;">सर, इस प्लान में ईएमआई कितने महीने की रहेगी?</p>
+                <p id="s4-p1-rom" style="font-size:32px;line-height:1.5;color:#0b1033;display:none;">Sir, is plan mein EMI kitne mahine ki rahegi?</p>
+              </div>
+
+              <div class="s4-turn" id="s4-t2">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                  <span class="s4-spk-badge" style="background:rgba(14,138,115,0.12);color:#0e8a73;">Speaker 2</span>
+                  <span class="mono" style="font-size:17px;color:#767d9a;">00:44.0 – 00:51.8</span>
+                </div>
+                <p id="s4-p2-deva" class="deva" style="font-size:32px;line-height:1.65;color:#0b1033;">सर बारह महीने का ज़ीरो-कॉस्ट ईएमआई मिलेगा — ज़ीरो प्रोसेसिंग फ़ी के साथ।</p>
+                <p id="s4-p2-rom" style="font-size:32px;line-height:1.5;color:#0b1033;display:none;">Sir 12 months ka zero-cost EMI mil jayega — zero processing fee ke saath.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════ SHOT 5: SPEAKER RENAMING B-ROLL ════════════════════ -->
+      <section class="shot" id="shot5">
+        <div class="cam" id="s5-cam">
+          <div class="s5-list">
+            <div class="s5-row" id="s5-r1">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+                <span class="s4-spk-badge" id="s5-b1" style="background:rgba(14,138,115,0.12);color:#0e8a73;">Speaker 2</span>
+                <span class="mono" style="font-size:16px;color:#767d9a;">00:44.0</span>
+              </div>
+              <div style="font-size:23px;font-weight:500;line-height:1.45;">“Sir 12 months ka zero-cost EMI mil jayega.”</div>
+            </div>
+            <div class="s5-row" id="s5-r2">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+                <span class="s4-spk-badge" id="s5-b2" style="background:#eef0ff;color:#2f46f5;">Speaker 1</span>
+                <span class="mono" style="font-size:16px;color:#767d9a;">00:52.4</span>
+              </div>
+              <div style="font-size:23px;font-weight:500;line-height:1.45;">“Great, breakdown aur GST invoice mail kar dijiye.”</div>
+            </div>
+            <div class="s5-row" id="s5-r3">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+                <span class="s4-spk-badge" id="s5-b3" style="background:rgba(14,138,115,0.12);color:#0e8a73;">Speaker 2</span>
+                <span class="mono" style="font-size:16px;color:#767d9a;">00:58.1</span>
+              </div>
+              <div style="font-size:23px;font-weight:500;line-height:1.45;">“Done, I am sending it to your inbox right now.”</div>
+            </div>
+          </div>
+
+          <div class="s5-morph-card" id="s5-morph">
+            <div id="s5-btn-label" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;font-size:22px;font-weight:600;color:#2f46f5;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              <span>Rename Speakers</span>
+            </div>
+
+            <div id="s5-dialog" style="position:absolute;inset:0;padding:38px 42px;display:flex;flex-direction:column;gap:22px;">
+              <div style="font-size:30px;font-weight:600;letter-spacing:-0.025em;">Customize Speaker Labels</div>
+
+              <div>
+                <div class="s2-field-label" style="color:#0e8a73;">Speaker 2</div>
+                <div class="s2-input" id="s5-in1"><span id="s5-t1">Speaker 2</span></div>
+              </div>
+
+              <div>
+                <div class="s2-field-label" style="color:#2f46f5;">Speaker 1</div>
+                <div class="s2-input" id="s5-in2"><span id="s5-t2">Speaker 1</span></div>
+              </div>
+
+              <div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;">
+                <span id="s5-saved-pill" class="pill" style="background:rgba(14,138,115,0.12);color:#0e8a73;font-size:16px;padding:10px 18px;opacity:0;">Updated 42 segments</span>
+                <span id="s5-save-btn" class="pill" style="background:#2f46f5;color:#ffffff;font-size:20px;padding:16px 32px;">Apply Names</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="s5-caption" id="s5-cap">Rename speakers once. Every line &amp; export updates.</p>
+        </div>
+      </section>
+
+      <!-- ════════════════════ SHOT 6: BENCHMARK PROOF & CHART MORPH ════════════════════ -->
+      <section class="shot" id="shot6">
+        <div class="cam" id="s6-cam">
+          <div class="s6-kpis">
+            <div class="s6-kpi" id="s6-k1" style="background:linear-gradient(155deg,#4b61ff,#2f46f5);color:#ffffff;">
+              <div style="font-size:22px;font-weight:600;opacity:0.9;">Batched Whisper Speed</div>
+              <div>
+                <div class="tnum" id="s6-v1" style="font-size:88px;font-weight:400;letter-spacing:-0.05em;line-height:0.95;">0.00x</div>
+                <div style="margin-top:10px;font-size:18px;opacity:0.84;">batch_size=4 vs unbatched baseline</div>
+              </div>
+            </div>
+
+            <div class="s6-kpi" id="s6-k2" style="background:linear-gradient(155deg,#16a085,#0e7c6a);color:#ffffff;">
+              <div style="font-size:22px;font-weight:600;opacity:0.9;">60-Min Stress Proof</div>
+              <div>
+                <div class="tnum" id="s6-v2" style="font-size:88px;font-weight:400;letter-spacing:-0.05em;line-height:0.95;">0 OOM</div>
+                <div style="margin-top:10px;font-size:18px;opacity:0.84;">20.88 min total on RTX 3050 6 GB</div>
+              </div>
+            </div>
+
+            <div class="s6-kpi" id="s6-k3" style="background:#101536;border:1.5px solid rgba(143,160,255,0.22);color:#ffffff;">
+              <div style="font-size:22px;font-weight:600;color:#aeb6e8;">Cloud API Runtime</div>
+              <div>
+                <div class="tnum" id="s6-v3" style="font-size:88px;font-weight:400;letter-spacing:-0.05em;line-height:0.95;color:#38d6a4;">$0</div>
+                <div style="margin-top:10px;font-size:18px;color:#aeb6e8;">100% private local SQLite + GPU</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="s6-chart-wrap" id="s6-chart-box">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px;">
+              <div>
+                <div style="font-size:32px;font-weight:600;letter-spacing:-0.03em;">Measured Processing Time (15.9 min audio)</div>
+                <div style="font-size:18px;color:#8f97c4;margin-top:4px;">RTX 3050 6 GB Laptop GPU · int8_float16</div>
+              </div>
+              <div class="pill" id="s6-tag" style="background:#38d6a4;color:#070b24;font-size:19px;">~10 min / hr projected</div>
+            </div>
+
+            <svg id="s6-svg" viewBox="0 0 1530 350" style="width:100%;height:360px;overflow:visible;">
+              <line x1="0" y1="300" x2="1530" y2="300" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+              <line x1="0" y1="180" x2="1530" y2="180" stroke="rgba(255,255,255,0.08)" stroke-dasharray="6 8" stroke-width="1.5"/>
+              <line x1="0" y1="60" x2="1530" y2="60" stroke="rgba(255,255,255,0.08)" stroke-dasharray="6 8" stroke-width="1.5"/>
+              <g id="s6-bars"></g>
+              <path id="s6-curve" fill="none" stroke="#38d6a4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d=""/>
+              <g id="s6-dots"></g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════ SHOT 7: EXPORT FAN & WINDOWS .EXE ════════════════════ -->
+      <section class="shot" id="shot7">
+        <div class="cam" id="s7-cam">
+          <h2 class="s7-title" id="s7-title">Export anywhere.<br/>Launch in one click.</h2>
+
+          <div class="s7-fan-card" id="s7-f4" style="background:#ffffff;border:1.5px solid rgba(11,16,51,0.12);">
+            <span class="mono" style="font-size:20px;font-weight:700;color:#767d9a;">.MD</span>
+            <div>
+              <div style="font-size:32px;font-weight:600;">Markdown</div>
+              <div style="margin-top:8px;font-size:18px;color:#525874;">Formatted speaker notes ready for docs.</div>
+            </div>
+          </div>
+
+          <div class="s7-fan-card" id="s7-f3" style="background:#eef0ff;border:1.5px solid rgba(47,70,245,0.2);">
+            <span class="mono" style="font-size:20px;font-weight:700;color:#2f46f5;">.JSON</span>
+            <div>
+              <div style="font-size:32px;font-weight:600;color:#0b1033;">Structured JSON</div>
+              <div style="margin-top:8px;font-size:18px;color:#414872;">Word timestamps &amp; speaker metadata.</div>
+            </div>
+          </div>
+
+          <div class="s7-fan-card" id="s7-f2" style="background:#0e8a73;color:#ffffff;">
+            <span class="mono" style="font-size:20px;font-weight:700;opacity:0.85;">.TXT</span>
+            <div>
+              <div style="font-size:32px;font-weight:600;">Clean Transcript</div>
+              <div style="margin-top:8px;font-size:18px;opacity:0.88;">Readable speaker-labeled dialogue.</div>
+            </div>
+          </div>
+
+          <div class="s7-fan-card" id="s7-f1" style="background:#2f46f5;color:#ffffff;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="mono" style="font-size:22px;font-weight:700;">.SRT</span>
+              <span class="pill" style="background:rgba(255,255,255,0.18);color:#fff;font-size:15px;padding:8px 14px;">Subtitles</span>
+            </div>
+            <div>
+              <div style="font-size:36px;font-weight:600;line-height:1.1;">Frame-Accurate Captions</div>
+              <div class="mono" style="margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(7,11,36,0.34);font-size:15px;color:#e0e4ff;">00:00:44,000 --&gt; SalesPerson</div>
+            </div>
+          </div>
+
+          <div class="s7-tray-card" id="s7-tray">
+            <div style="display:flex;align-items:center;gap:20px;padding-bottom:26px;border-bottom:1px solid rgba(255,255,255,0.12);">
+              <svg width="58" height="58" viewBox="0 0 960 960" fill="none">
+                <path fill="#FFFFFF" d="M220 0H740C868 0 960 92 960 220V740C960 868 868 960 740 960H220C92 960 0 868 0 740V220C0 92 92 0 220 0Z"/>
+                <path fill="#1D4ED8" d="M719 566L763 826L521 705A287 287 0 1 1 719 566ZM469 248A174 174 0 1 0 469 596A174 174 0 1 0 469 248Z"/>
+              </svg>
+              <div>
+                <div style="font-size:28px;font-weight:600;letter-spacing:-0.02em;">LOQI-Transcribe.exe</div>
+                <div class="mono" style="margin-top:4px;font-size:17px;color:#38d6a4;">● Running in System Tray · 127.0.0.1:8000</div>
+              </div>
+            </div>
+
+            <div style="margin-top:24px;display:flex;flex-direction:column;gap:12px;">
+              <div style="padding:18px 22px;border-radius:16px;background:rgba(255,255,255,0.08);font-size:22px;font-weight:600;display:flex;justify-content:space-between;">
+                <span>Open Dashboard</span>
+                <span style="color:#8fa0ff;">http://127.0.0.1:8000</span>
+              </div>
+              <div style="padding:18px 22px;border-radius:16px;background:rgba(255,255,255,0.05);font-size:22px;font-weight:500;color:#c3c9ee;">Open Logs Folder</div>
+              <div style="padding:18px 22px;border-radius:16px;background:rgba(255,255,255,0.05);font-size:22px;font-weight:500;color:#ff8a98;">Quit LOQI Transcribe</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════ SHOT 8: CLOSING ANTHEM ════════════════════ -->
+      <section class="shot" id="shot8">
+        <svg id="s8-rings" viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none;">
+          <circle id="s8-c1" cx="960" cy="540" r="260" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+          <circle id="s8-c2" cx="960" cy="540" r="440" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+          <circle id="s8-c3" cx="960" cy="540" r="640" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+        </svg>
+
+        <div class="cam" id="s8-cam">
+          <div class="s8-center" id="s8-headline-wrap">
+            <div style="font-size:108px;font-weight:600;letter-spacing:-0.055em;line-height:1.02;">
+              <div id="s8-l1">Your audio.</div>
+              <div id="s8-l2">Your GPU.</div>
+              <div id="s8-l3" style="color:#38d6a4;">Your transcripts.</div>
+            </div>
+            <div id="s8-langs" class="pill" style="margin-top:42px;background:rgba(255,255,255,0.16);color:#ffffff;font-size:28px;padding:18px 34px;">
+              <span id="s8-lang-word">Hindi · English · Hinglish</span>
+            </div>
+          </div>
+
+          <div class="s8-center" id="s8-lockup">
+            <div class="loqi-mark" style="width:154px;height:154px;">
+              <svg width="154" height="154" viewBox="0 0 960 960" fill="none">
+                <path fill="#FFFFFF" d="M220 0H740C868 0 960 92 960 220V740C960 868 868 960 740 960H220C92 960 0 868 0 740V220C0 92 92 0 220 0Z"/>
+                <path fill="#1D4ED8" d="M719 566L763 826L521 705A287 287 0 1 1 719 566ZM469 248A174 174 0 1 0 469 596A174 174 0 1 0 469 248Z"/>
+              </svg>
+            </div>
+            <div style="margin-top:34px;font-size:104px;font-weight:600;letter-spacing:-0.055em;line-height:1;">LOQI Transcribe</div>
+            <div style="margin-top:20px;font-size:30px;color:#dbe2ff;">Local-First Speech-to-Text &amp; Speaker Diarization</div>
+            <div class="pill" style="margin-top:44px;background:#38d6a4;color:#04261b;font-size:24px;padding:20px 42px;">
+              <span>Open Workspace · 127.0.0.1:8000</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════ GLOBAL VECTOR CURSOR & RIPPLE ════════════════════ -->
+      <div id="click-ripple"></div>
+      <div id="cursor">
+        <svg viewBox="0 0 32 32" width="48" height="48">
+          <path d="M6 4 L25 18 L15 20 L20 29 L16 31 L11 22 L6 27 Z" fill="#0B1033" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ PREVIEW CONTROLS ════════════════════ -->
+<div id="player-chrome">
+  <div class="pc-row">
+    <button type="button" class="pc-btn pc-btn-primary" id="btn-play">Play</button>
+    <span class="mono" id="time-readout" style="font-size:13px;min-width:112px;color:#c3c9ee;">00:00 / 01:08</span>
+    <div class="pc-scrub" id="scrub" role="slider" tabindex="0" aria-label="Seek video timeline" aria-valuemin="0" aria-valuemax="68" aria-valuenow="0">
+      <div class="pc-track"><div class="pc-fill" id="scrub-fill"></div></div>
+    </div>
+    <button type="button" class="pc-btn" id="btn-mute">Sound On</button>
+    <button type="button" class="pc-btn" id="btn-full">Fullscreen</button>
+  </div>
+  <div class="pc-shots" id="shot-chips"></div>
+</div>
+
+<script>
+// LOQI Transcribe — 68s 16:9 Product Launch Film (deterministic seek(t) + WebAudio SFX)
+// Beat sheet:
+//   00.0 - 07.0s  Shot 1: DotField cold open, problem beat, morph pill -> LOQI mark (impact 4.30s)
+//   06.8 - 15.5s  Shot 2: File drop B-Roll -> Upload modal morph -> Hinglish click -> typing -> Start
+//   15.2 - 24.8s  Shot 3: 3D perspective stage split (ffmpeg -> faster-whisper -> pyannote 2 speakers)
+//   24.5 - 34.5s  Shot 4: Close-up TranscriptEditor, waveform scrub, Mixed -> Roman liquid tab switch
+//   34.2 - 43.0s  Shot 5: Rename Speakers morph dialog, typing SalesPerson & Customer, cascading update
+//   42.7 - 51.8s  Shot 6: Count-up RTX 3050 benchmark KPIs + bar-to-curve throughput chart morph
+//   51.5 - 59.5s  Shot 7: Spring fan 4-format export cards (.SRT/.TXT/.JSON/.MD) + Windows .exe tray
+//   59.2 - 68.0s  Shot 8: Electric-blue rings anthem + closing brand hold
+
+window.VIDEO = { w: 1920, h: 1080, duration: 68.0 };
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => {
+  x = clamp(x);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+};
+const eo = (x) => {
+  x = clamp(x);
+  return 1 - Math.pow(1 - x, 3);
+};
+
+function spring(tau, w = 14, z = 0.84) {
+  if (tau <= 0) return 0;
+  if (!isFinite(w)) return 1;
+  if (z < 1) {
+    const wd = w * Math.sqrt(1 - z * z);
+    return 1 - Math.exp(-z * w * tau) * (Math.cos(wd * tau) + (z * w / wd) * Math.sin(wd * tau));
+  }
+  return 1 - Math.exp(-w * tau) * (1 + w * tau);
+}
+
+const track = (v0, keys, def = [15, 0.86]) => {
+  let prev = v0;
+  const ks = [];
+  for (const [tk, val, w, z] of keys) {
+    const d = val - prev;
+    prev = val;
+    if (d !== 0) ks.push([tk, d, w ?? def[0], z ?? def[1]]);
+  }
+  return (t) => {
+    let v = v0;
+    for (const [tk, d, w, z] of ks) v += d * spring(t - tk, w, z);
+    return v;
+  };
+};
+
+const pathPoints = (keys) => (t) => {
+  if (t <= keys[0][0]) return { x: keys[0][1], y: keys[0][2] };
+  const last = keys[keys.length - 1];
+  if (t >= last[0]) return { x: last[1], y: last[2] };
+  let i = 0;
+  while (t >= keys[i + 1][0]) i += 1;
+  const [t0, x0, y0] = keys[i];
+  const [t1, x1, y1] = keys[i + 1];
+  const u = ease((t - t0) / (t1 - t0));
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const arc = Math.sin(Math.PI * u) * 0.055;
+  return { x: x0 + dx * u - dy * arc, y: y0 + dy * u + dx * arc };
+};
+
+// Seeded PRNG (deterministic DotField + waveform)
+const makeRng = (seed) => () => {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let r = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+  return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+};
+
+const rand = makeRng(20261231);
+const S4_WAVE_HEIGHTS = Array.from({ length: 48 }, (_, i) => {
+  const pulse = Math.sin(i * 0.42) * 0.25 + 0.55;
+  return Math.round(clamp(pulse * 65 + rand() * 32, 18, 96));
+});
+
+const $ = (id) => document.getElementById(id);
+
+// Build Shot 4 waveform bars once cleanly
+(function initWaveBars() {
+  const container = $("s4-bars");
+  S4_WAVE_HEIGHTS.forEach((h) => {
+    const b = document.createElement("div");
+    b.className = "s4-bar";
+    b.style.height = h + "%";
+    container.appendChild(b);
+  });
+  const head = document.createElement("div");
+  head.className = "s4-playhead";
+  head.id = "s4-playhead";
+  container.appendChild(head);
+})();
+
+// Build Shot 6 SVG benchmark bars & dots cleanly
+const S6_DATA = [
+  { label: "Baseline ASR (batch=1)", val: 307.6, color: "#5c70ff" },
+  { label: "Batched ASR (batch=4)", val: 86.65, color: "#38d6a4" },
+  { label: "pyannote Diarization", val: 101.73, color: "#27c4ff" },
+  { label: "Total Processing", val: 188.38, color: "#8fa0ff" },
+];
+(function initBenchChart() {
+  const barsG = $("s6-bars");
+  const dotsG = $("s6-dots");
+  S6_DATA.forEach((d, idx) => {
+    const x = 180 + idx * 360;
+    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    rect.setAttribute("id", `s6-bar-${idx}`);
+    rect.setAttribute("x", String(x - 42));
+    rect.setAttribute("y", "300");
+    rect.setAttribute("width", "84");
+    rect.setAttribute("height", "0");
+    rect.setAttribute("rx", "14");
+    rect.setAttribute("fill", d.color);
+    barsG.appendChild(rect);
+
+    const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    lbl.setAttribute("x", String(x));
+    lbl.setAttribute("y", "336");
+    lbl.setAttribute("text-anchor", "middle");
+    lbl.setAttribute("fill", "#8f97c4");
+    lbl.setAttribute("font-size", "18");
+    lbl.setAttribute("font-weight", "600");
+    lbl.textContent = d.label;
+    barsG.appendChild(lbl);
+
+    const valTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    valTxt.setAttribute("id", `s6-lbl-${idx}`);
+    valTxt.setAttribute("x", String(x));
+    valTxt.setAttribute("y", "280");
+    valTxt.setAttribute("text-anchor", "middle");
+    valTxt.setAttribute("fill", "#ffffff");
+    valTxt.setAttribute("font-size", "21");
+    valTxt.setAttribute("font-weight", "700");
+    valTxt.textContent = `${d.val.toFixed(1)}s`;
+    barsG.appendChild(valTxt);
+
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("id", `s6-dot-${idx}`);
+    dot.setAttribute("cx", String(x));
+    dot.setAttribute("cy", String(300 - (d.val / 320) * 240));
+    dot.setAttribute("r", "0");
+    dot.setAttribute("fill", "#38d6a4");
+    dot.setAttribute("stroke", "#070b24");
+    dot.setAttribute("stroke-width", "4");
+    dotsG.appendChild(dot);
+  });
+})();
+
+const s1Ctx = $("s1-canvas").getContext("2d");
+function drawShot1Canvas(t) {
+  s1Ctx.clearRect(0, 0, 1920, 1080);
+  // Subtle diagonal silk glow
+  const g1 = s1Ctx.createRadialGradient(
+    960 + Math.sin(t * 0.7) * 180,
+    460 + Math.cos(t * 0.5) * 90,
+    40,
+    960,
+    540,
+    820
+  );
+  const flash = eo(seg(t, 4.2, 5.2)) * (1 - 0.35 * seg(t, 5.2, 7.0));
+  g1.addColorStop(0, `rgba(47, 70, 245, ${(0.22 + flash * 0.34).toFixed(3)})`);
+  g1.addColorStop(0.5, `rgba(39, 196, 255, ${(0.06 + flash * 0.1).toFixed(3)})`);
+  g1.addColorStop(1, "rgba(7, 11, 36, 0)");
+  s1Ctx.fillStyle = g1;
+  s1Ctx.fillRect(0, 0, 1920, 1080);
+
+  // Deterministic DotField
+  const spacing = 46;
+  const cols = Math.ceil(1920 / spacing);
+  const rows = Math.ceil(1080 / spacing);
+  const waveRadius = t * 520;
+  for (let r = 0; r <= rows; r += 1) {
+    const y = r * spacing;
+    for (let c = 0; c <= cols; c += 1) {
+      const x = c * spacing;
+      const dist = Math.hypot(x - 960, y - 540);
+      const ring = Math.max(0, 1 - Math.abs(dist - waveRadius) / 220);
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.2 - dist * 0.008);
+      const rad = 1.6 + ring * 2.2 + pulse * 0.6;
+      const alpha = 0.14 + ring * 0.42 + pulse * 0.08;
+      s1Ctx.fillStyle = `rgba(143, 160, 255, ${alpha.toFixed(3)})`;
+      s1Ctx.beginPath();
+      s1Ctx.arc(x, y, rad, 0, Math.PI * 2);
+      s1Ctx.fill();
+    }
+  }
+}
+
+function showShot(el, opacity) {
+  if (opacity <= 0.002) {
+    el.style.display = "none";
+  } else {
+    el.style.display = "block";
+    el.style.opacity = opacity.toFixed(4);
+  }
+}
+
+// Tracks across shots
+const s2W = track(580, [[8.95, 760, 18, 0.86]]);
+const s2H = track(360, [[8.95, 590, 18, 0.86]]);
+const s2X = track(670, [[8.95, 580, 18, 0.86]]);
+const s2Y = track(360, [[8.95, 250, 18, 0.86]]);
+
+const s4PillLeft = track(6, [[30.8, 154, 26, 0.86]]);
+const s4PillRight = track(156, [[30.8, 304, 12.5, 0.9]]);
+
+const s5W = track(260, [[35.45, 740, 18, 0.86]]);
+const s5H = track(64, [[35.45, 480, 18, 0.86]]);
+const s5X = track(1040, [[35.45, 1020, 18, 0.86]]);
+const s5Y = track(230, [[35.45, 220, 18, 0.86]]);
+
+// Master cursor path (world 1920x1080)
+const cursorPath = pathPoints([
+  [6.9, 240, 920],
+  [7.85, 470, 290],    // Audio file chip
+  [8.85, 960, 520],    // Drop center
+  [9.95, 1085, 510],   // Hinglish pill
+  [10.8, 860, 648],    // Speaker input
+  [12.75, 1165, 765],  // Start button
+  [14.8, 1450, 900],
+  // Shot 4
+  [28.5, 1580, 420],
+  [30.65, 1625, 108],  // Roman tab in top-right (adjusted for cam)
+  [33.8, 1400, 400],
+  // Shot 5
+  [35.35, 1170, 262],  // Rename Speakers pill
+  [36.2, 1220, 425],   // Speaker 2 input
+  [37.3, 1220, 550],   // Speaker 1 input
+  [38.8, 1620, 638],   // Apply Names button
+  [41.5, 1780, 820],
+  // Shot 7
+  [52.5, 395, 560],    // SRT card
+  [54.3, 410, 500],
+  [57.5, 1460, 560],   // Tray Open Dashboard
+]);
+
+const CLICK_TIMES = [7.95, 10.05, 10.85, 12.85, 30.78, 35.42, 36.28, 37.38, 38.90, 52.60, 54.40];
+
+function renderCursor(t) {
+  const cur = $("cursor");
+  const rip = $("click-ripple");
+  const activeInShot2 = t >= 7.0 && t <= 14.2;
+  const activeInShot4 = t >= 28.8 && t <= 33.4;
+  const activeInShot5 = t >= 34.6 && t <= 41.2;
+  const activeInShot7 = t >= 52.0 && t <= 58.6;
+
+  if (!activeInShot2 && !activeInShot4 && !activeInShot5 && !activeInShot7) {
+    cur.style.display = "none";
+    rip.style.display = "none";
+    return;
+  }
+
+  let op = 1;
+  if (activeInShot2) op = seg(t, 7.0, 7.4) * (1 - seg(t, 13.7, 14.2));
+  else if (activeInShot4) op = seg(t, 28.8, 29.3) * (1 - seg(t, 32.8, 33.4));
+  else if (activeInShot5) op = seg(t, 34.6, 35.0) * (1 - seg(t, 40.6, 41.2));
+  else if (activeInShot7) op = seg(t, 52.0, 52.5) * (1 - seg(t, 58.0, 58.6));
+
+  const pos = cursorPath(t);
+  let pressScale = 1;
+  let nearestClickDt = 999;
+
+  for (const ct of CLICK_TIMES) {
+    const dt = t - ct;
+    if (dt >= -0.08 && dt <= 0.14) {
+      pressScale = 0.84;
+    }
+    if (dt >= 0 && dt < nearestClickDt) {
+      nearestClickDt = dt;
+    }
+  }
+  // Hold press during drag 7.95..8.85
+  if (t >= 7.95 && t <= 8.85) pressScale = 0.88;
+
+  cur.style.display = "block";
+  cur.style.opacity = op.toFixed(3);
+  cur.style.transform = `translate(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px) scale(${pressScale.toFixed(3)})`;
+
+  if (nearestClickDt >= 0 && nearestClickDt <= 0.36) {
+    const p = eo(nearestClickDt / 0.36);
+    rip.style.display = "block";
+    rip.style.left = `${pos.x.toFixed(1)}px`;
+    rip.style.top = `${pos.y.toFixed(1)}px`;
+    rip.style.opacity = (1 - p).toFixed(3);
+    rip.style.transform = `scale(${(0.25 + p * 0.95).toFixed(3)})`;
+  } else {
+    rip.style.display = "none";
+  }
+}
+
+const SHOTS = [
+  { name: "1 · Hook & Brand", t: 0.0 },
+  { name: "2 · Upload Drop", t: 7.0 },
+  { name: "3 · 3D GPU Pipeline", t: 15.4 },
+  { name: "4 · Dual-Script UI", t: 24.8 },
+  { name: "5 · Rename Speakers", t: 34.5 },
+  { name: "6 · Benchmarks", t: 43.0 },
+  { name: "7 · Exports & .exe", t: 51.8 },
+  { name: "8 · Close", t: 59.6 },
+];
+
+window.seek = function seek(t) {
+  t = clamp(t, 0, window.VIDEO.duration);
+
+  // ── SHOT 1 (0.0 – 7.2s) ──
+  const s1Op = t < 7.3 ? (t < 6.7 ? 1 : 1 - ease(seg(t, 6.7, 7.25))) : 0;
+  showShot($("shot1"), s1Op);
+  if (s1Op > 0) {
+    drawShot1Canvas(t);
+    const camS = lerp(1.0, 1.07, ease(seg(t, 0, 4.3)));
+    $("s1-cam").style.transform = `scale(${camS.toFixed(4)})`;
+
+    const w1 = eo(seg(t, 0.25, 0.75)) * (1 - eo(seg(t, 2.55, 2.9)));
+    const w2 = eo(seg(t, 0.95, 1.45)) * (1 - eo(seg(t, 2.55, 2.9)));
+    const w3 = eo(seg(t, 1.65, 2.15)) * (1 - eo(seg(t, 2.55, 2.9)));
+    $("s1-w1").style.opacity = w1.toFixed(3);
+    $("s1-w1").style.transform = `translateY(${((1 - w1) * 24).toFixed(1)}px)`;
+    $("s1-w2").style.opacity = w2.toFixed(3);
+    $("s1-w2").style.transform = `translateY(${((1 - w2) * 24).toFixed(1)}px)`;
+    $("s1-w3").style.opacity = w3.toFixed(3);
+    $("s1-w3").style.transform = `translateY(${((1 - w3) * 24).toFixed(1)}px)`;
+
+    // Morph pill (2.6s -> 4.35s)
+    const morphEl = $("s1-morph");
+    if (t >= 2.55 && t <= 4.38) {
+      const open = spring(t - 2.65, 14, 0.84);
+      const shrink = seg(t, 3.95, 4.35);
+      const mw = lerp(48, 430, open) * (1 - shrink * 0.72);
+      const mh = lerp(48, 86, open) * (1 + shrink * 0.55);
+      const mr = lerp(24, 43, open) * (1 - shrink * 0.45);
+      morphEl.style.display = "flex";
+      morphEl.style.width = `${mw.toFixed(1)}px`;
+      morphEl.style.height = `${mh.toFixed(1)}px`;
+      morphEl.style.borderRadius = `${mr.toFixed(1)}px`;
+      morphEl.style.opacity = (eo(seg(t, 2.55, 2.75)) * (1 - ease(seg(t, 4.2, 4.36)))).toFixed(3);
+      $("s1-morph-label").style.opacity = (eo(seg(t, 2.95, 3.2)) * (1 - ease(seg(t, 3.95, 4.15)))).toFixed(3);
+    } else {
+      morphEl.style.display = "none";
+    }
+
+    // Brand reveal (4.30s -> end of shot 1)
+    const bOn = t >= 4.28;
+    const brand = $("s1-brand");
+    if (bOn) {
+      const sp = spring(t - 4.30, 15, 0.84);
+      const tOp = eo(seg(t, 4.48, 4.95));
+      const subOp = eo(seg(t, 4.9, 5.45));
+      brand.style.display = "flex";
+      $("s1-logo").style.transform = `scale(${lerp(0.65, 1.0, sp).toFixed(4)})`;
+      $("s1-logo").style.opacity = clamp(sp * 1.4).toFixed(3);
+      $("s1-title").style.opacity = tOp.toFixed(3);
+      $("s1-title").style.transform = `translateY(${((1 - tOp) * 26).toFixed(1)}px)`;
+      $("s1-sub").style.opacity = subOp.toFixed(3);
+      $("s1-sub").style.transform = `translateY(${((1 - subOp) * 18).toFixed(1)}px)`;
+    } else {
+      brand.style.display = "none";
+    }
+  }
+
+  // ── SHOT 2 (6.8 – 15.6s) ──
+  const s2Op = eo(seg(t, 6.8, 7.25)) * (1 - ease(seg(t, 15.1, 15.55)));
+  showShot($("shot2"), s2Op);
+  if (s2Op > 0) {
+    const camS = lerp(1.0, 1.05, ease(seg(t, 11.8, 15.2)));
+    $("s2-cam").style.transform = `scale(${camS.toFixed(4)})`;
+    $("s2-cap").style.opacity = eo(seg(t, 7.0, 7.5)).toFixed(3);
+
+    const w = s2W(t);
+    const h = s2H(t);
+    const x = s2X(t);
+    const y = s2Y(t);
+    const sh = $("s2-shape");
+    sh.style.left = `${x.toFixed(1)}px`;
+    sh.style.top = `${y.toFixed(1)}px`;
+    sh.style.width = `${w.toFixed(1)}px`;
+    sh.style.height = `${h.toFixed(1)}px`;
+    sh.style.borderRadius = `${lerp(36, 30, seg(t, 8.95, 9.4)).toFixed(1)}px`;
+
+    // Cross-fade inner states cleanly
+    const dropOp = 1 - eo(seg(t, 8.95, 9.2));
+    const modOp = eo(seg(t, 9.15, 9.45));
+    $("s2-drop-inner").style.display = dropOp > 0.01 ? "flex" : "none";
+    $("s2-drop-inner").style.opacity = dropOp.toFixed(3);
+    $("s2-modal-inner").style.display = modOp > 0.01 ? "flex" : "none";
+    $("s2-modal-inner").style.opacity = modOp.toFixed(3);
+
+    // Floating audio chip dragged onto dropzone
+    const chip = $("s2-chip");
+    if (t < 9.05) {
+      const chipIn = spring(t - 7.15, 14, 0.86);
+      const dragP = ease(seg(t, 7.95, 8.85));
+      const cx = lerp(330, 820, dragP);
+      const cy = lerp(285, 505, dragP);
+      const dropShrink = 1 - 0.55 * ease(seg(t, 8.85, 9.05));
+      chip.style.display = "flex";
+      chip.style.opacity = (chipIn * (1 - ease(seg(t, 8.85, 9.05)))).toFixed(3);
+      chip.style.left = `${cx.toFixed(1)}px`;
+      chip.style.top = `${cy.toFixed(1)}px`;
+      chip.style.transform = `scale(${(lerp(0.85, 1, chipIn) * dropShrink).toFixed(3)})`;
+    } else {
+      chip.style.display = "none";
+    }
+
+    // Language click (10.05s)
+    const hgSelected = t >= 10.05;
+    $("s2-l-hg").style.background = hgSelected ? "#2f46f5" : "#f4f5f8";
+    $("s2-l-hg").style.color = hgSelected ? "#ffffff" : "#525874";
+
+    // Typing Speaker Names (11.0s .. 12.1s)
+    const spkText = "SalesPerson, Customer";
+    const nChars = Math.floor(seg(t, 11.0, 12.1) * spkText.length);
+    $("s2-spk-typed").textContent = spkText.slice(0, nChars);
+    $("s2-caret").style.opacity = t >= 10.85 && Math.floor(t * 2) % 2 === 0 ? "1" : "0.1";
+
+    // Start button press dip (12.85s)
+    const clicked = t >= 12.85;
+    $("s2-start-btn").style.background = clicked ? "#0e8a73" : "#2f46f5";
+    $("s2-start-btn").querySelector("span").textContent = clicked ? "Processing Started" : "Start Transcription";
+  }
+
+  // ── SHOT 3 (15.2 – 24.9s): 3D Perspective Stack ──
+  const s3Op = eo(seg(t, 15.2, 15.65)) * (1 - ease(seg(t, 24.45, 24.9)));
+  showShot($("shot3"), s3Op);
+  if (s3Op > 0) {
+    const spread = ease(seg(t, 15.7, 17.6));
+    const rotY = lerp(-8, -22, spread) + Math.sin(t * 0.6) * 1.5;
+    const rotX = lerp(4, 10, spread);
+
+    $("s3-copy").style.opacity = eo(seg(t, 15.4, 16.0)).toFixed(3);
+    $("s3-copy").style.transform = `translateY(${((1 - eo(seg(t, 15.4, 16.0))) * 28).toFixed(1)}px)`;
+
+    const z1 = lerp(0, -190, spread);
+    const y1 = lerp(160, 40, spread);
+    const x1 = lerp(120, 40, spread);
+    $("s3-l1").style.transform = `translate3d(${x1.toFixed(1)}px, ${y1.toFixed(1)}px, ${z1.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`;
+
+    const z2 = lerp(0, 0, spread);
+    const y2 = lerp(160, 190, spread);
+    const x2 = lerp(120, 130, spread);
+    $("s3-l2").style.transform = `translate3d(${x2.toFixed(1)}px, ${y2.toFixed(1)}px, ${z2.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`;
+
+    const z3 = lerp(0, 170, spread);
+    const y3 = lerp(160, 340, spread);
+    const x3 = lerp(120, 220, spread);
+    $("s3-l3").style.transform = `translate3d(${x3.toFixed(1)}px, ${y3.toFixed(1)}px, ${z3.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`;
+
+    const pct = Math.round(ease(seg(t, 17.6, 20.2)) * 100);
+    $("s3-asr-pct").textContent = `${pct}%`;
+    $("s3-asr-bar").style.width = `${pct}%`;
+
+    const spkReveal = eo(seg(t, 20.2, 22.0));
+    $("s3-spk1-track").style.opacity = spkReveal.toFixed(3);
+    $("s3-spk2-track").style.opacity = spkReveal.toFixed(3);
+  }
+
+  // ── SHOT 4 (24.5 – 34.6s): Workspace + Dual-Script Toggle ──
+  const s4Op = eo(seg(t, 24.5, 25.0)) * (1 - ease(seg(t, 34.15, 34.6)));
+  showShot($("shot4"), s4Op);
+  if (s4Op > 0) {
+    // Camera zoom in closely to transcript lines then ease out slightly on toggle
+    const zoomIn = lerp(1.02, 1.15, ease(seg(t, 25.0, 27.0))) - 0.1 * ease(seg(t, 30.2, 32.0));
+    const panY = lerp(20, -45, ease(seg(t, 26.5, 29.8))) + 45 * ease(seg(t, 30.2, 32.0));
+    $("s4-cam").style.transform = `translate3d(0px, ${panY.toFixed(1)}px, 0px) scale(${zoomIn.toFixed(4)})`;
+
+    // Waveform scrub progress
+    const waveProg = clamp(0.18 + 0.66 * seg(t, 25.0, 33.8));
+    const bars = $("s4-bars").querySelectorAll(".s4-bar");
+    const activeIdx = Math.floor(waveProg * bars.length);
+    bars.forEach((b, idx) => {
+      b.style.background = idx <= activeIdx ? "#2f46f5" : "rgba(11, 16, 51, 0.14)";
+    });
+    $("s4-playhead").style.left = `${(waveProg * 100).toFixed(2)}%`;
+    const sec = Math.round(lerp(36, 53, seg(t, 25.0, 33.8)));
+    $("s4-clock").textContent = `00:${String(sec).padStart(2, "0")} / 15:54`;
+
+    // Liquid pill on Mixed/Roman
+    const pl = s4PillLeft(t);
+    const pr = s4PillRight(t);
+    const pillEl = $("s4-seg-pill");
+    pillEl.style.left = `${pl.toFixed(1)}px`;
+    pillEl.style.width = `${Math.max(40, pr - pl).toFixed(1)}px`;
+
+    const isRoman = t >= 30.92;
+    $("s4-tab-mixed").style.color = isRoman ? "#525874" : "#ffffff";
+    $("s4-tab-roman").style.color = isRoman ? "#ffffff" : "#525874";
+
+    // Devanagari -> Roman smooth cross-blur swap at 30.95s
+    const swapOut = 1 - eo(seg(t, 30.85, 31.1));
+    const swapIn = eo(seg(t, 31.05, 31.35));
+    $("s4-p1-deva").style.display = isRoman ? "none" : "block";
+    $("s4-p2-deva").style.display = isRoman ? "none" : "block";
+    $("s4-p1-rom").style.display = isRoman ? "block" : "none";
+    $("s4-p2-rom").style.display = isRoman ? "block" : "none";
+    if (!isRoman) {
+      $("s4-p1-deva").style.opacity = swapOut.toFixed(3);
+      $("s4-p2-deva").style.opacity = swapOut.toFixed(3);
+    } else {
+      $("s4-p1-rom").style.opacity = swapIn.toFixed(3);
+      $("s4-p2-rom").style.opacity = swapIn.toFixed(3);
+    }
+  }
+
+  // ── SHOT 5 (34.2 – 43.1s): Rename Speakers B-Roll ──
+  const s5Op = eo(seg(t, 34.2, 34.65)) * (1 - ease(seg(t, 42.65, 43.1)));
+  showShot($("shot5"), s5Op);
+  if (s5Op > 0) {
+    const morphEl = $("s5-morph");
+    morphEl.style.left = `${s5X(t).toFixed(1)}px`;
+    morphEl.style.top = `${s5Y(t).toFixed(1)}px`;
+    morphEl.style.width = `${s5W(t).toFixed(1)}px`;
+    morphEl.style.height = `${s5H(t).toFixed(1)}px`;
+    morphEl.style.borderRadius = `${lerp(999, 30, ease(seg(t, 35.45, 35.9))).toFixed(1)}px`;
+
+    const btnOp = 1 - eo(seg(t, 35.45, 35.72));
+    const dlgOp = eo(seg(t, 35.7, 36.0));
+    $("s5-btn-label").style.display = btnOp > 0.01 ? "flex" : "none";
+    $("s5-btn-label").style.opacity = btnOp.toFixed(3);
+    $("s5-dialog").style.display = dlgOp > 0.01 ? "flex" : "none";
+    $("s5-dialog").style.opacity = dlgOp.toFixed(3);
+
+    // Typed speaker names
+    const spk2Target = "SalesPerson";
+    const spk1Target = "Customer";
+    if (t >= 36.3) {
+      const k = Math.floor(seg(t, 36.3, 37.05) * spk2Target.length);
+      $("s5-t1").textContent = spk2Target.slice(0, k) || "";
+    } else {
+      $("s5-t1").textContent = "Speaker 2";
+    }
+    if (t >= 37.4) {
+      const k = Math.floor(seg(t, 37.4, 38.05) * spk1Target.length);
+      $("s5-t2").textContent = spk1Target.slice(0, k) || "";
+    } else {
+      $("s5-t2").textContent = "Speaker 1";
+    }
+
+    const applied = t >= 38.92;
+    $("s5-save-btn").style.background = applied ? "#0e8a73" : "#2f46f5";
+    $("s5-save-btn").textContent = applied ? "Saved" : "Apply Names";
+    $("s5-saved-pill").style.opacity = eo(seg(t, 39.0, 39.35)).toFixed(3);
+
+    // Staggered rename propagation across rows
+    $("s5-b1").textContent = t >= 39.15 ? "SalesPerson" : "Speaker 2";
+    $("s5-b2").textContent = t >= 39.35 ? "Customer" : "Speaker 1";
+    $("s5-b3").textContent = t >= 39.55 ? "SalesPerson" : "Speaker 2";
+
+    $("s5-cap").style.opacity = eo(seg(t, 35.0, 35.6)).toFixed(3);
+  }
+
+  // ── SHOT 6 (42.7 – 51.9s): Benchmarks & Chart Morph ──
+  const s6Op = eo(seg(t, 42.7, 43.15)) * (1 - ease(seg(t, 51.45, 51.9)));
+  showShot($("shot6"), s6Op);
+  if (s6Op > 0) {
+    const k1 = spring(t - 43.25, 14, 0.85);
+    const k2 = spring(t - 43.6, 14, 0.85);
+    const k3 = spring(t - 43.95, 14, 0.85);
+    $("s6-k1").style.opacity = clamp(k1 * 1.4).toFixed(3);
+    $("s6-k1").style.transform = `translateY(${((1 - k1) * 40).toFixed(1)}px)`;
+    $("s6-k2").style.opacity = clamp(k2 * 1.4).toFixed(3);
+    $("s6-k2").style.transform = `translateY(${((1 - k2) * 40).toFixed(1)}px)`;
+    $("s6-k3").style.opacity = clamp(k3 * 1.4).toFixed(3);
+    $("s6-k3").style.transform = `translateY(${((1 - k3) * 40).toFixed(1)}px)`;
+
+    const spVal = lerp(0, 3.55, ease(seg(t, 43.4, 45.0)));
+    $("s6-v1").textContent = `${spVal.toFixed(2)}x`;
+
+    $("s6-chart-box").style.opacity = eo(seg(t, 44.6, 45.3)).toFixed(3);
+
+    // Recipe 05: Bars rise then slim cleanly as smooth curve draws over tops
+    const barRise = ease(seg(t, 45.2, 46.8));
+    const slim = ease(seg(t, 47.4, 48.4));
+    const pts = [];
+    S6_DATA.forEach((d, idx) => {
+      const fullH = (d.val / 320) * 235 * barRise;
+      const w = lerp(84, 8, slim);
+      const x = 180 + idx * 360;
+      const topY = 300 - fullH;
+      pts.push([x, topY]);
+      const rect = $(`s6-bar-${idx}`);
+      rect.setAttribute("x", (x - w * 0.5).toFixed(1));
+      rect.setAttribute("y", topY.toFixed(1));
+      rect.setAttribute("width", w.toFixed(1));
+      rect.setAttribute("height", fullH.toFixed(1));
+      rect.setAttribute("opacity", (1 - slim * 0.65).toFixed(2));
+
+      const lbl = $(`s6-lbl-${idx}`);
+      lbl.setAttribute("y", (topY - 16).toFixed(1));
+      lbl.setAttribute("opacity", eo(seg(t, 45.6 + idx * 0.12, 46.4)).toFixed(2));
+
+      const dot = $(`s6-dot-${idx}`);
+      dot.setAttribute("cy", topY.toFixed(1));
+      dot.setAttribute("r", (11 * eo(seg(t, 47.9 + idx * 0.25, 48.3 + idx * 0.25))).toFixed(1));
+    });
+
+    const curvePath = `M ${pts[0][0]} ${pts[0][1]} C ${pts[0][0] + 150} ${pts[0][1]}, ${pts[1][0] - 150} ${pts[1][1]}, ${pts[1][0]} ${pts[1][1]} S ${pts[2][0] - 120} ${pts[2][1]}, ${pts[2][0]} ${pts[2][1]} S ${pts[3][0] - 120} ${pts[3][1]}, ${pts[3][0]} ${pts[3][1]}`;
+    const curveEl = $("s6-curve");
+    curveEl.setAttribute("d", curvePath);
+    const totalLen = 1450;
+    const drawP = ease(seg(t, 47.7, 49.4));
+    curveEl.setAttribute("stroke-dasharray", String(totalLen));
+    curveEl.setAttribute("stroke-dashoffset", String((totalLen * (1 - drawP)).toFixed(1)));
+    $("s6-tag").style.opacity = eo(seg(t, 49.2, 49.7)).toFixed(3);
+  }
+
+  // ── SHOT 7 (51.5 – 59.6s): Export Spring Fan & Tray ──
+  const s7Op = eo(seg(t, 51.5, 51.95)) * (1 - ease(seg(t, 59.15, 59.6)));
+  showShot($("shot7"), s7Op);
+  if (s7Op > 0) {
+    $("s7-title").style.opacity = eo(seg(t, 51.8, 52.3)).toFixed(3);
+    const fan = spring(t - 52.6, 12, 0.78);
+    const liftSrt = spring(t - 54.4, 15, 0.85);
+    $("s7-f4").style.transform = `translate3d(${(fan * 210).toFixed(1)}px, ${(fan * 24).toFixed(1)}px, 0) rotate(${(fan * 12).toFixed(2)}deg)`;
+    $("s7-f3").style.transform = `translate3d(${(fan * 135).toFixed(1)}px, ${(fan * 10).toFixed(1)}px, 0) rotate(${(fan * 7).toFixed(2)}deg)`;
+    $("s7-f2").style.transform = `translate3d(${(fan * 60).toFixed(1)}px, 0px, 0) rotate(${(fan * 2).toFixed(2)}deg)`;
+    $("s7-f1").style.transform = `translate3d(${(-fan * 25).toFixed(1)}px, ${(-liftSrt * 26).toFixed(1)}px, 0) rotate(${(-fan * 4).toFixed(2)}deg) scale(${(1 + liftSrt * 0.04).toFixed(3)})`;
+
+    const trayIn = spring(t - 55.2, 13, 0.85);
+    $("s7-tray").style.opacity = clamp(trayIn * 1.3).toFixed(3);
+    $("s7-tray").style.transform = `translateY(${((1 - trayIn) * 70).toFixed(1)}px)`;
+  }
+
+  // ── SHOT 8 (59.2 – 68.0s): Closing Anthem ──
+  const s8Op = eo(seg(t, 59.2, 59.8));
+  showShot($("shot8"), s8Op);
+  if (s8Op > 0) {
+    const rScale = 0.82 + 0.25 * ease(seg(t, 59.6, 68.0));
+    $("s8-rings").style.transform = `scale(${rScale.toFixed(4)})`;
+
+    const headOp = eo(seg(t, 60.0, 60.5)) * (1 - ease(seg(t, 63.3, 63.8)));
+    $("s8-headline-wrap").style.display = headOp > 0.01 ? "flex" : "none";
+    $("s8-headline-wrap").style.opacity = headOp.toFixed(3);
+    $("s8-l1").style.opacity = eo(seg(t, 60.1, 60.55)).toFixed(3);
+    $("s8-l2").style.opacity = eo(seg(t, 60.8, 61.25)).toFixed(3);
+    $("s8-l3").style.opacity = eo(seg(t, 61.5, 61.95)).toFixed(3);
+    $("s8-langs").style.opacity = eo(seg(t, 62.1, 62.6)).toFixed(3);
+
+    const words = ["Hindi", "English", "Hinglish"];
+    const wIdx = Math.min(2, Math.floor(seg(t, 62.2, 63.5) * 3));
+    $("s8-lang-word").textContent = t >= 62.2 ? `${words[wIdx]} · Offline` : "Hindi · English · Hinglish";
+
+    const lockOp = eo(seg(t, 63.65, 64.25));
+    const lockSp = spring(t - 63.65, 14, 0.86);
+    $("s8-lockup").style.display = lockOp > 0.01 ? "flex" : "none";
+    $("s8-lockup").style.opacity = lockOp.toFixed(3);
+    $("s8-lockup").style.transform = `scale(${lerp(0.92, 1.0, lockSp).toFixed(4)})`;
+  }
+
+  renderCursor(t);
+
+  // Update preview HUD
+  if (!document.body.classList.contains("render")) {
+    const pct = (t / window.VIDEO.duration) * 100;
+    $("scrub-fill").style.width = `${pct.toFixed(2)}%`;
+    const m = Math.floor(t / 60);
+    const s = Math.floor(t % 60);
+    $("time-readout").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")} / 01:08`;
+    $("scrub").setAttribute("aria-valuenow", t.toFixed(1));
+    document.querySelectorAll(".pc-shot-chip").forEach((chip, i) => {
+      const nextT = SHOTS[i + 1]?.t ?? 999;
+      chip.classList.toggle("is-active", t >= SHOTS[i].t && t < nextT);
+    });
+  }
+};
+
+// ════════════════════ EMBEDDED CC0 SFX + WARM SYNTH BED ════════════════════
+const SFX_B64 = {
+  whoosh: "{{SFX_WHOOSH}}",
+  click: "{{SFX_CLICK}}",
+  pop: "{{SFX_POP}}",
+  riser: "{{SFX_RISER}}",
+  impact: "{{SFX_IMPACT}}",
+  tick: "{{SFX_TICK}}",
+  ding: "{{SFX_DING}}",
+  typing: "{{SFX_TYPING}}",
+};
+
+function b64ToArrayBuffer(b64) {
+  const bin = atob(b64);
+  const len = bin.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i += 1) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+window.buildAudio = async function buildAudio(ctx) {
+  const master = ctx.createGain();
+  master.gain.value = 0.85;
+  master.connect(ctx.destination);
+
+  const buffers = {};
+  await Promise.all(
+    Object.entries(SFX_B64).map(async ([k, v]) => {
+      try {
+        buffers[k] = await ctx.decodeAudioData(b64ToArrayBuffer(v));
+      } catch (_) {}
+    })
+  );
+
+  const playSfx = (name, when, gainVal = 0.55, durLimit = null) => {
+    const buf = buffers[name];
+    if (!buf || when < 0 || when >= window.VIDEO.duration) return;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.value = gainVal;
+    src.connect(g);
+    g.connect(master);
+    src.start(when, 0, durLimit ?? buf.duration);
+  };
+
+  // Warm ambient chord bed (104 BPM gentle Fmaj9 -> G6 -> Em7 -> Am9 progression)
+  const musicGain = ctx.createGain();
+  musicGain.gain.value = 0.16;
+  musicGain.connect(master);
+
+  const chords = [
+    [174.61, 261.63, 329.63, 392.0], // Fmaj9
+    [196.0, 293.66, 329.63, 440.0],  // G6
+    [164.81, 246.94, 293.66, 392.0], // Em7
+    [220.0, 261.63, 329.63, 493.88], // Am9
+  ];
+  const barDur = 3.6;
+  for (let t0 = 0; t0 < window.VIDEO.duration - 1.5; t0 += barDur) {
+    const chord = chords[Math.floor(t0 / barDur) % chords.length];
+    const fadeOutAtEnd = t0 > 63.0 ? 0.45 : 1.0;
+    for (const freq of chord) {
+      const osc = ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      const filt = ctx.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.frequency.value = 780;
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.exponentialRampToValueAtTime(0.11 * fadeOutAtEnd, t0 + 0.35);
+      env.gain.exponentialRampToValueAtTime(0.0001, Math.min(window.VIDEO.duration, t0 + barDur - 0.05));
+      osc.connect(filt);
+      filt.connect(env);
+      env.connect(musicGain);
+      osc.start(t0);
+      osc.stop(Math.min(window.VIDEO.duration, t0 + barDur));
+    }
+  }
+
+  // Exact Beat-Synced Cues (CC0 SFX)
+  playSfx("tick", 0.3, 0.32);
+  playSfx("tick", 1.0, 0.32);
+  playSfx("tick", 1.7, 0.32);
+  playSfx("riser", 2.65, 0.46);
+  playSfx("impact", 4.30, 0.72);
+  playSfx("pop", 4.38, 0.38);
+
+  playSfx("whoosh", 6.82, 0.42);
+  playSfx("click", 7.95, 0.48);
+  playSfx("pop", 8.95, 0.48);
+  playSfx("click", 10.05, 0.5);
+  playSfx("click", 10.85, 0.4);
+  playSfx("typing", 11.0, 0.28, 1.15);
+  playSfx("pop", 12.85, 0.55);
+  playSfx("ding", 13.5, 0.42);
+
+  playSfx("whoosh", 15.22, 0.44);
+  playSfx("tick", 17.2, 0.4);
+  playSfx("pop", 18.4, 0.45);
+  playSfx("tick", 20.4, 0.42);
+
+  playSfx("whoosh", 24.52, 0.42);
+  playSfx("click", 30.78, 0.52);
+  playSfx("pop", 31.05, 0.48);
+
+  playSfx("whoosh", 34.22, 0.42);
+  playSfx("click", 35.42, 0.48);
+  playSfx("typing", 36.3, 0.25, 0.75);
+  playSfx("typing", 37.4, 0.25, 0.7);
+  playSfx("click", 38.9, 0.5);
+  playSfx("ding", 39.0, 0.45);
+  playSfx("tick", 39.15, 0.35);
+  playSfx("tick", 39.35, 0.35);
+  playSfx("tick", 39.55, 0.35);
+
+  playSfx("whoosh", 42.72, 0.44);
+  playSfx("pop", 43.3, 0.42);
+  playSfx("pop", 43.65, 0.42);
+  playSfx("pop", 44.0, 0.42);
+  playSfx("tick", 47.8, 0.36);
+  playSfx("ding", 49.3, 0.46);
+
+  playSfx("whoosh", 51.52, 0.42);
+  playSfx("click", 52.6, 0.5);
+  playSfx("pop", 54.4, 0.48);
+  playSfx("pop", 55.25, 0.46);
+
+  playSfx("riser", 58.7, 0.48);
+  playSfx("impact", 60.2, 0.75);
+  playSfx("tick", 62.2, 0.34);
+  playSfx("tick", 62.7, 0.34);
+  playSfx("ding", 63.8, 0.52);
+};
+
+// ════════════════════ PREVIEW PLAYER RUNTIME ════════════════════
+const isRender = window.location.search.includes("render");
+document.body.classList.add(isRender ? "render" : "preview");
+
+function fitStage() {
+  if (isRender) return;
+  const wrap = $("wrap");
+  const k = Math.min((window.innerWidth - 24) / 1920, (window.innerHeight - 108) / 1080);
+  wrap.style.transform = `scale(${Math.max(0.2, k).toFixed(4)})`;
+}
+fitStage();
+window.addEventListener("resize", fitStage);
+
+if (!isRender) {
+  const chipsWrap = $("shot-chips");
+  SHOTS.forEach((s) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pc-shot-chip";
+    btn.textContent = s.name;
+    btn.addEventListener("click", () => {
+      jumpTo(s.t);
+    });
+    chipsWrap.appendChild(btn);
+  });
+
+  let playing = false;
+  let offset = 0;
+  let startAt = 0;
+  let muted = false;
+  let ac = null;
+  let renderedBuffer = null;
+  let srcNode = null;
+  let gainNode = null;
+  let lastWall = performance.now();
+
+  async function ensureAudioBuffer() {
+    if (renderedBuffer) return renderedBuffer;
+    const off = new OfflineAudioContext(2, Math.ceil(48000 * window.VIDEO.duration), 48000);
+    await window.buildAudio(off);
+    renderedBuffer = await off.startRendering();
+    return renderedBuffer;
+  }
+
+  async function startPlayback() {
+    if (playing) return;
+    playing = true;
+    $("btn-play").textContent = "Pause";
+    lastWall = performance.now();
+    if (!muted) {
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        if (ac.state === "suspended") await ac.resume();
+        const buf = await ensureAudioBuffer();
+        if (!playing) return;
+        stopAudioNode();
+        srcNode = ac.createBufferSource();
+        srcNode.buffer = buf;
+        gainNode = ac.createGain();
+        gainNode.gain.value = muted ? 0 : 1;
+        srcNode.connect(gainNode);
+        gainNode.connect(ac.destination);
+        srcNode.start(0, offset % window.VIDEO.duration);
+        startAt = ac.currentTime;
+      } catch (_) {}
+    }
+  }
+
+  function stopAudioNode() {
+    if (srcNode) {
+      try { srcNode.stop(); } catch (_) {}
+      srcNode.disconnect();
+      srcNode = null;
+    }
+  }
+
+  function pausePlayback() {
+    if (!playing) return;
+    offset = getCurrentTime();
+    playing = false;
+    stopAudioNode();
+    $("btn-play").textContent = "Play";
+  }
+
+  function getCurrentTime() {
+    if (!playing) return offset;
+    if (srcNode && ac) {
+      return (offset + (ac.currentTime - startAt)) % window.VIDEO.duration;
+    }
+    return (offset + (performance.now() - lastWall) / 1000) % window.VIDEO.duration;
+  }
+
+  function jumpTo(targetT) {
+    const wasPlaying = playing;
+    if (playing) pausePlayback();
+    offset = clamp(targetT, 0, window.VIDEO.duration);
+    window.seek(offset);
+    if (wasPlaying) void startPlayback();
+  }
+
+  $("btn-play").addEventListener("click", () => {
+    if (playing) pausePlayback();
+    else void startPlayback();
+  });
+
+  $("btn-mute").addEventListener("click", () => {
+    muted = !muted;
+    $("btn-mute").textContent = muted ? "Muted" : "Sound On";
+    if (gainNode) gainNode.gain.value = muted ? 0 : 1;
+    if (!muted && playing && !srcNode) {
+      const cur = getCurrentTime();
+      pausePlayback();
+      offset = cur;
+      void startPlayback();
+    }
+  });
+
+  $("btn-full").addEventListener("click", () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  });
+
+  let scrubbing = false;
+  const scrubToEvent = (clientX) => {
+    const rect = $("scrub").getBoundingClientRect();
+    const frac = clamp((clientX - rect.left) / Math.max(1, rect.width));
+    jumpTo(frac * window.VIDEO.duration);
+  };
+  $("scrub").addEventListener("pointerdown", (e) => {
+    scrubbing = true;
+    scrubToEvent(e.clientX);
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (scrubbing) scrubToEvent(e.clientX);
+  });
+  window.addEventListener("pointerup", () => {
+    scrubbing = false;
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space") {
+      e.preventDefault();
+      if (playing) pausePlayback();
+      else void startPlayback();
+    } else if (e.code === "ArrowRight") {
+      jumpTo(getCurrentTime() + 2);
+    } else if (e.code === "ArrowLeft") {
+      jumpTo(getCurrentTime() - 2);
+    }
+  });
+
+  (function loop() {
+    window.seek(getCurrentTime());
+    requestAnimationFrame(loop);
+  })();
+} else {
+  window.seek(0);
+}
+</script>
+</body>
+</html>
