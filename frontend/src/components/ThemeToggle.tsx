@@ -9,7 +9,12 @@ function getInitialTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function ThemeToggle() {
+interface ThemeToggleProps {
+  compact?: boolean;
+  className?: string;
+}
+
+export function ThemeToggle({ compact = false, className }: ThemeToggleProps) {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
   useEffect(() => {
@@ -29,10 +34,14 @@ export function ThemeToggle() {
       onClick={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
       title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-      className="cf-btn cf-btn-ghost cf-btn-sm"
+      className={className ?? "cf-btn cf-btn-ghost cf-btn-sm"}
     >
-      {theme === "dark" ? <SunIcon /> : <MoonIcon />}
-      <span className="hidden sm:inline">{theme === "dark" ? "Light" : "Dark"}</span>
+      <span className="theme-toggle-icon" key={theme} aria-hidden="true">
+        {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+      </span>
+      {!compact && (
+        <span className="hidden sm:inline">{theme === "dark" ? "Light" : "Dark"}</span>
+      )}
     </button>
   );
 }
