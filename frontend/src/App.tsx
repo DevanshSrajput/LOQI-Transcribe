@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { getRecording } from "./api";
 import { LandingPage } from "./components/landing/LandingPage";
 import { LibraryView } from "./components/LibraryView";
@@ -29,6 +30,39 @@ export function App() {
   );
   const [recording, setRecording] = useState<RecordingItem | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const routeContainerRef = useRef<HTMLDivElement>(null);
+
+  const recordingStatus = recording?.job?.status ?? "loading";
+  const routeKey =
+    route.view === "recording"
+      ? `recording:${route.id}:${recordingStatus === "done" ? "done" : "pending"}`
+      : route.view;
+  const firstMountRef = useRef(true);
+
+  useLayoutEffect(() => {
+    if (firstMountRef.current) {
+      firstMountRef.current = false;
+      return;
+    }
+    const el = routeContainerRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 10 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.34,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+        },
+      );
+    }, el);
+    return () => ctx.revert();
+  }, [routeKey]);
 
   const navigate = useCallback((path: string) => {
     window.history.pushState({}, "", path);
@@ -76,27 +110,25 @@ export function App() {
     return () => window.clearInterval(timer);
   }, [routeId, recording?.job, refreshDetail]);
 
+  let viewContent: React.ReactNode;
+
   if (route.view === "landing") {
-    return (
+    viewContent = (
       <LandingPage
         onOpenWorkspace={() => navigate("/library")}
         onOpenUpload={() => navigate("/library?upload=1")}
       />
     );
-  }
-
-  if (route.view === "library") {
-    return (
+  } else if (route.view === "library") {
+    viewContent = (
       <LibraryView
         initialUploadOpen={route.autoUpload}
         onHome={() => navigate("/")}
         onOpenRecording={(id) => navigate(`/r/${encodeURIComponent(id)}`)}
       />
     );
-  }
-
-  if (error) {
-    return (
+  } else if (error) {
+    viewContent = (
       <main className="mx-auto max-w-2xl px-4 py-12">
         <div
           role="alert"
@@ -113,25 +145,27 @@ export function App() {
         </button>
       </main>
     );
-  }
-
-  if (!recording) {
-    return (
+  } else if (!recording) {
+    viewContent = (
       <main className="py-16 text-center text-sm text-slate-600 dark:text-slate-400">
         Loading recording...
       </main>
     );
-  }
-
-  if (recording.job?.status === "done") {
-    return <TranscriptEditor recording={recording} onBack={() => navigate("/library")} />;
+  } else if (recording.job?.status === "done") {
+    viewContent = <TranscriptEditor recording={recording} onBack={() => navigate("/library")} />;
+  } else {
+    viewContent = (
+      <ProgressView
+        recording={recording}
+        onBack={() => navigate("/library")}
+        onChanged={() => void refreshDetail()}
+      />
+    );
   }
 
   return (
-    <ProgressView
-      recording={recording}
-      onBack={() => navigate("/library")}
-      onChanged={() => void refreshDetail()}
-    />
+    <div ref={routeContainerRef} className="min-h-dvh">
+      {viewContent}
+    </div>
   );
 }

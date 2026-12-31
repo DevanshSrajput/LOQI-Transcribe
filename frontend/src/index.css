@@ -834,18 +834,40 @@
 
 /* Header */
 .lx-top {
-  position: absolute;
+  position: fixed;
   inset: 0 0 auto;
-  z-index: 20;
+  z-index: 40;
   color: var(--on-ink);
+  transition: background-color 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+  border-bottom: 1px solid transparent;
+}
+
+.lx-top.is-scrolled {
+  background: rgb(var(--ink-rgb) / 0.86);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom-color: var(--line);
+  box-shadow: 0 12px 32px -18px rgba(7, 11, 36, 0.35);
+}
+
+.lx-scroll-progress {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--on-ink-accent), #38d6a4);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
 }
 
 .lx-top nav {
   display: flex;
   width: min(1360px, 100% - 48px);
-  height: 84px;
+  height: 76px;
   align-items: center;
-  gap: 30px;
+  gap: 28px;
   margin-inline: auto;
 }
 
@@ -868,7 +890,8 @@
   transition: color 0.2s;
 }
 
-.lx-top nav > a:not(.lx-logo):hover {
+.lx-top nav > a:not(.lx-logo):hover,
+.lx-top nav > a:not(.lx-logo).is-active {
   color: var(--on-ink);
 }
 
@@ -1028,11 +1051,33 @@
   background: color-mix(in srgb, var(--on-ink) 15%, transparent);
 }
 
+.lx-engine-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 20px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--on-ink) 6%, transparent);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--on-ink-soft);
+}
+
+.lx-engine-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38d6a4;
+  box-shadow: 0 0 0 3px rgba(56, 214, 164, 0.22);
+}
+
 .lx-chip {
   position: absolute;
   z-index: 1;
   pointer-events: auto;
-  transition: transform 0.25s var(--ease-out);
+  will-change: transform;
 }
 
 .lx-chip > span {
@@ -1324,6 +1369,7 @@
   width: min(1240px, 100% - 48px);
   margin-inline: auto;
   padding: clamp(80px, 11vw, 150px) 0;
+  scroll-margin-top: 84px;
 }
 
 .lx-section h2 {
@@ -1635,7 +1681,7 @@
 
 .lx-scorecard li {
   display: grid;
-  grid-template-columns: 124px minmax(0, 1fr) 44px;
+  grid-template-columns: 118px minmax(0, 1fr) minmax(74px, auto);
   align-items: center;
   gap: 16px;
   font-size: 15px;
@@ -2174,7 +2220,7 @@
     max-width: 92%;
   }
   .lx-scorecard li {
-    grid-template-columns: 108px minmax(0, 1fr) 40px;
+    grid-template-columns: 102px minmax(0, 1fr) minmax(68px, auto);
     gap: 12px;
   }
 }

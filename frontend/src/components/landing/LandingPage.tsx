@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import gsap from "gsap";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { fetchHealth, type ActiveEngineMode } from "../../api";
 import type { HealthResponse } from "../../types";
 import { ThemeToggle } from "../ThemeToggle";
@@ -10,6 +13,8 @@ import {
   Magnet,
   VariableProximity,
 } from "./ReactBits";
+
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
 interface LandingPageProps {
   onOpenWorkspace: () => void;
@@ -34,10 +39,10 @@ const STAGES: PipelineStage[] = [
   {
     id: "ingest",
     label: "01 · Ingest",
-    title: "Normalize",
-    say: "Any local audio or video, decoded cleanly.",
-    desc: "Drop AAC, MP3, WAV, M4A, MP4 or MKV files straight from disk. Local ffmpeg converts to 16 kHz mono WAV without touching the network.",
-    pill: "Zero cloud upload",
+    title: "Decode",
+    say: "Browser Web Audio or local ffmpeg, zero cloud.",
+    desc: "Drop AAC, MP3, WAV, M4A, MP4 or MKV files. Audio decodes to 16 kHz mono directly inside your browser or via local ffmpeg on desktop.",
+    pill: "Zero bytes uploaded",
     mood: "#38d6a4",
     edge: "#b6f5dd",
     turn: 0,
@@ -48,10 +53,10 @@ const STAGES: PipelineStage[] = [
   {
     id: "asr",
     label: "02 · Transcribe",
-    title: "Faster-Whisper",
-    say: "Hindi, English & Hinglish on your CUDA GPU.",
-    desc: "Batched Whisper large-v3 inference runs with int8_float16 quantization inside 6 GB VRAM, outputting word-level timestamps.",
-    pill: "3.5x GPU speedup",
+    title: "Dual-Engine ASR",
+    say: "TinyASR WASM in tab, or Whisper large-v3 on GPU.",
+    desc: "Run lightweight 880 KB TinyASR WebAssembly right on your CPU without a GPU, or auto-connect to local CUDA batched Whisper large-v3.",
+    pill: "Browser WASM + CUDA GPU",
     mood: "#27c4ff",
     edge: "#bdf0ff",
     turn: 45,
@@ -64,7 +69,7 @@ const STAGES: PipelineStage[] = [
     label: "03 · Diarize",
     title: "Identify Speakers",
     say: "Rename Speaker 1 & 2 once, update everywhere.",
-    desc: "pyannote speaker diarization aligns turns at sub-second granularity. Rename speakers to SalesPerson & Customer before or after transcription.",
+    desc: "pyannote neural diarization splits speaker turns locally on GPU; rename or merge speakers inline across IndexedDB and SQLite transcripts.",
     pill: "Custom speaker labels",
     mood: "#4f6bff",
     edge: "#c7d2ff",
@@ -78,7 +83,7 @@ const STAGES: PipelineStage[] = [
     label: "04 · Export",
     title: "Dual-Script Export",
     say: "Switch Devanagari or Roman Hinglish in one click.",
-    desc: "Scrub synchronized waveforms, fix any line inline with instant SQLite persistence, and export clean SRT, TXT, JSON, or Markdown.",
+    desc: "Scrub synchronized waveforms, refine segments offline in IndexedDB or SQLite, and download clean SRT, TXT, JSON, or Markdown.",
     pill: "SRT · TXT · JSON · MD",
     mood: "#8b5cff",
     edge: "#dfd2ff",
@@ -100,11 +105,21 @@ const SLIP_RANGE = { start: 19, end: 27 };
 export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps) {
   const [activeStage, setActiveStage] = useState(0);
   const [stageProgress, setStageProgress] = useState(0);
+  const [activeNav, setActiveNav] = useState<string>("");
+  const [isScrolled, setIsScrolled] = useState(false);
   const [playedBar, setPlayedBar] = useState(25);
   const [presetMode, setPresetMode] = useState<"sales" | "support">("sales");
   const [health, setHealth] = useState<(HealthResponse & { mode?: ActiveEngineMode }) | null>(null);
-  const [pointerShift, setPointerShift] = useState({ x: 0, y: 0 });
+
+  const rootRef = useRef<HTMLDivElement>(null);
   const lmRef = useRef<HTMLElement>(null);
+  const chipRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const chipMovers = useRef<{
+    x: ReturnType<typeof gsap.quickTo>;
+    y: ReturnType<typeof gsap.quickTo>;
+    scaleX: number;
+    scaleY: number;
+  }[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -113,7 +128,7 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
         if (active) setHealth(h);
       })
       .catch(() => {
-        // Landing page still renders cleanly even without API running
+        // Landing page renders cleanly even without local backend running
       });
     return () => {
       active = false;
@@ -121,26 +136,288 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
   }, []);
 
   useEffect(() => {
-    const onScroll = () => {
-      const el = lmRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
-      const passed = Math.max(0, Math.min(scrollable, -rect.top));
-      const ratio = passed / scrollable;
-      setStageProgress(ratio);
-      const idx = Math.min(STAGES.length - 1, Math.floor(ratio * STAGES.length));
-      setActiveStage(idx);
+    const root = rootRef.current;
+    if (!root) return;
+
+    const mm = gsap.matchMedia();
+
+    const bindSectionNav = (sectionId: string, navKey: string) => {
+      const target = root.querySelector<HTMLElement>(`#${sectionId}`);
+      if (!target) return;
+      ScrollTrigger.create({
+        trigger: target,
+        start: "top 45%",
+        end: "bottom 45%",
+        onEnter: () => setActiveNav(navKey),
+        onEnterBack: () => setActiveNav(navKey),
+        onLeaveBack: () => {
+          if (navKey === "pipeline") setActiveNav("");
+        },
+      });
     };
 
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // Sticky nav backdrop + scroll hairline progress
+      ScrollTrigger.create({
+        trigger: root,
+        start: "top+=64 top",
+        onEnter: () => setIsScrolled(true),
+        onLeaveBack: () => setIsScrolled(false),
+      });
+
+      gsap.fromTo(
+        ".lx-scroll-progress",
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: root,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.2,
+          },
+        },
+      );
+
+      // Hero choreographed entrance
+      const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      heroTl
+        .from(
+          [".lx-hero-lead", ".lx-techtext", ".lx-hero-copy > p", ".ld-cta", ".lx-engine-pill"],
+          {
+            opacity: 0,
+            y: 18,
+            duration: 0.56,
+            stagger: 0.08,
+            clearProps: "transform,opacity",
+          },
+        )
+        .from(
+          ".lx-chip",
+          {
+            opacity: 0,
+            y: 14,
+            scale: 0.94,
+            duration: 0.52,
+            stagger: 0.07,
+            ease: "back.out(1.4)",
+            clearProps: "transform,opacity",
+          },
+          "-=0.4",
+        );
+
+      // High-frequency cursor parallax via GSAP quickTo (zero React re-renders)
+      const multipliers = [
+        { sx: -0.8, sy: -0.8 },
+        { sx: 0.9, sy: -0.6 },
+        { sx: 0.6, sy: 0.9 },
+        { sx: -0.7, sy: 0.7 },
+      ];
+      chipMovers.current = chipRefs.current
+        .map((el, i) => {
+          if (!el) return null;
+          return {
+            x: gsap.quickTo(el, "x", { duration: 0.45, ease: "power3.out" }),
+            y: gsap.quickTo(el, "y", { duration: 0.45, ease: "power3.out" }),
+            scaleX: multipliers[i]?.sx ?? 0.6,
+            scaleY: multipliers[i]?.sy ?? 0.6,
+          };
+        })
+        .filter((v): v is NonNullable<typeof v> => v !== null);
+
+      // 4-stage pipeline scroll scrubbing
+      if (lmRef.current) {
+        ScrollTrigger.create({
+          trigger: lmRef.current,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.12,
+          onUpdate: (self) => {
+            setStageProgress(self.progress);
+            const idx = Math.min(STAGES.length - 1, Math.floor(self.progress * STAGES.length));
+            setActiveStage(idx);
+          },
+        });
+
+        gsap.fromTo(
+          ".lm-art svg",
+          { scale: 0.94 },
+          {
+            scale: 1.04,
+            ease: "none",
+            scrollTrigger: {
+              trigger: lmRef.current,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.4,
+            },
+          },
+        );
+      }
+
+      // Section active nav indicators
+      bindSectionNav("pipeline", "pipeline");
+      bindSectionNav("transcript", "transcript");
+      bindSectionNav("workflow", "workflow");
+
+      // Interactive Waveform & Scorecard reveals
+      gsap.from("#transcript h2", {
+        opacity: 0,
+        y: 18,
+        duration: 0.5,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: { trigger: "#transcript", start: "top 85%", once: true },
+      });
+
+      gsap.from(".rr-wave i", {
+        scaleY: 0.25,
+        opacity: 0,
+        transformOrigin: "center bottom",
+        duration: 0.42,
+        stagger: 0.011,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: { trigger: ".rr-track", start: "top 88%", once: true },
+      });
+
+      gsap.from(".lx-transcript li", {
+        opacity: 0,
+        y: 16,
+        duration: 0.48,
+        stagger: 0.1,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: { trigger: ".lx-report-grid", start: "top 84%", once: true },
+      });
+
+      gsap.from(".rr-card", {
+        opacity: 0,
+        y: 20,
+        duration: 0.56,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: { trigger: ".rr-glass", start: "top 84%", once: true },
+      });
+
+      gsap.from(".lx-scorecard em", {
+        scaleX: 0,
+        transformOrigin: "left center",
+        duration: 0.65,
+        stagger: 0.08,
+        ease: "power3.out",
+        clearProps: "transform",
+        scrollTrigger: { trigger: ".lx-scorecard", start: "top 88%", once: true },
+      });
+
+      // Sticky capability cards depth & entrance
+      gsap.from("#workflow h2", {
+        opacity: 0,
+        y: 18,
+        duration: 0.5,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: { trigger: "#workflow", start: "top 85%", once: true },
+      });
+
+      const cards = gsap.utils.toArray<HTMLElement>(".td-card article");
+      cards.forEach((card, idx) => {
+        gsap.from(card, {
+          opacity: 0,
+          y: 26,
+          duration: 0.56,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: card, start: "top 88%", once: true },
+        });
+
+        if (idx < cards.length - 1) {
+          gsap.to(card, {
+            scale: 0.96,
+            opacity: 0.88,
+            ease: "none",
+            scrollTrigger: {
+              trigger: cards[idx + 1],
+              start: "top 75%",
+              end: "top 20%",
+              scrub: true,
+            },
+          });
+        }
+      });
+
+      gsap.from(".td-score circle + circle", {
+        strokeDashoffset: 301.6,
+        duration: 0.9,
+        ease: "power3.out",
+        clearProps: "strokeDashoffset",
+        scrollTrigger: { trigger: ".td-score", start: "top 88%", once: true },
+      });
+
+      // Final CTA concentric waves & card reveal
+      gsap.to(".cf2-waves svg", {
+        rotation: 28,
+        scale: 1.06,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".cf2",
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 0.6,
+        },
+      });
+
+      gsap.from([".cf2 h2", ".cf2-call", ".cf2-note"], {
+        opacity: 0,
+        y: 20,
+        duration: 0.52,
+        stagger: 0.1,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: { trigger: ".cf2", start: "top 80%", once: true },
+      });
+    }, root);
+
+    mm.add("(prefers-reduced-motion: reduce)", () => {
+      ScrollTrigger.create({
+        trigger: root,
+        start: "top+=64 top",
+        onEnter: () => setIsScrolled(true),
+        onLeaveBack: () => setIsScrolled(false),
+      });
+
+      bindSectionNav("pipeline", "pipeline");
+      bindSectionNav("transcript", "transcript");
+      bindSectionNav("workflow", "workflow");
+    });
+
+    const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.clearTimeout(refreshId);
+      chipMovers.current = [];
+      mm.revert();
     };
   }, []);
+
+  const scrollToSection = (target: string | number, offsetY = 76) => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      if (typeof target === "number") {
+        window.scrollTo({ top: target });
+      } else {
+        document.querySelector(target)?.scrollIntoView();
+      }
+      return;
+    }
+
+    gsap.to(window, {
+      duration: 0.82,
+      scrollTo: typeof target === "number" ? { y: target, autoKill: true } : { y: target, offsetY, autoKill: true },
+      ease: "power3.inOut",
+    });
+  };
 
   const currentStage = STAGES[activeStage] ?? STAGES[0];
   const playPercent = ((playedBar + 0.5) / WAVE_BARS.length) * 100;
@@ -156,15 +433,18 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
     const top = window.scrollY + el.getBoundingClientRect().top;
     const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
     const target = top + ((idx + 0.08) / STAGES.length) * scrollable;
-    window.scrollTo({ top: target, behavior: "smooth" });
+    scrollToSection(target);
   };
 
   const handleHeroMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (chipMovers.current.length === 0) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
     const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
-    setPointerShift({ x: nx * 16, y: ny * 12 });
+    for (const mover of chipMovers.current) {
+      mover.x(nx * 18 * mover.scaleX);
+      mover.y(ny * 14 * mover.scaleY);
+    }
   };
 
   const workerReady =
@@ -172,20 +452,30 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
     health.worker_heartbeat_age_s !== null &&
     health.worker_heartbeat_age_s <= 15;
 
+  const engineLabel = health
+    ? health.mode === "browser"
+      ? "Browser WASM Ready · TinyASR runs locally in tab"
+      : workerReady
+        ? health.gpu.available
+          ? `CUDA GPU Ready (${health.gpu.device_name || "GPU"}) · Browser WASM also available`
+          : "Local CPU Backend Ready · Browser WASM also available"
+        : "Browser WASM Ready · Start local worker anytime for GPU"
+    : "Hybrid TinyASR Browser WASM + Local GPU Ready";
+
   return (
-    <div className="lx">
+    <div ref={rootRef} className="lx">
       <a className="cf-btn cf-btn-secondary skip-link" href="#main">
         Skip to content
       </a>
 
-      <header className="lx-top">
+      <header className={`lx-top ${isScrolled ? "is-scrolled" : ""}`}>
         <nav aria-label="Main">
           <a
             className="lx-logo"
             href="#top"
             onClick={(e) => {
               e.preventDefault();
-              window.scrollTo({ top: 0, behavior: "smooth" });
+              scrollToSection(0);
             }}
           >
             <img
@@ -198,10 +488,39 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
             <span>LOQI Transcribe</span>
           </a>
 
-          <a href="#pipeline">Pipeline</a>
-          <a href="#transcript">Transcripts</a>
-          <a href="#workflow">Workflow</a>
-          <a href="/intro-video.html" target="_blank" rel="noopener noreferrer">Film</a>
+          <a
+            href="#pipeline"
+            className={activeNav === "pipeline" ? "is-active" : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection("#pipeline", 0);
+            }}
+          >
+            Pipeline
+          </a>
+          <a
+            href="#transcript"
+            className={activeNav === "transcript" ? "is-active" : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection("#transcript", 76);
+            }}
+          >
+            Transcripts
+          </a>
+          <a
+            href="#workflow"
+            className={activeNav === "workflow" ? "is-active" : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection("#workflow", 76);
+            }}
+          >
+            Hybrid
+          </a>
+          <a href="/intro-video.html" target="_blank" rel="noopener noreferrer">
+            Film
+          </a>
 
           <ThemeToggle compact className="lx-theme" />
 
@@ -209,6 +528,7 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
             Open Workspace
           </button>
         </nav>
+        <div className="lx-scroll-progress" aria-hidden="true" />
       </header>
 
       <main id="main">
@@ -219,11 +539,11 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
           </div>
 
           <div
+            ref={(el) => {
+              chipRefs.current[0] = el;
+            }}
             className="lx-chip lx-c1"
             aria-hidden="true"
-            style={{
-              transform: `translate3d(${(pointerShift.x * -0.8).toFixed(1)}px, ${(pointerShift.y * -0.8).toFixed(1)}px, 0)`,
-            }}
           >
             <span>
               <em className="lx-chip-tag">SalesPerson · 00:48</em>
@@ -232,57 +552,57 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
           </div>
 
           <div
+            ref={(el) => {
+              chipRefs.current[1] = el;
+            }}
             className="lx-chip lx-c2"
             aria-hidden="true"
-            style={{
-              transform: `translate3d(${(pointerShift.x * 0.9).toFixed(1)}px, ${(pointerShift.y * -0.6).toFixed(1)}px, 0)`,
-            }}
           >
             <span>
-              <em className="lx-chip-tag">CUDA · RTX 3050</em>
-              Batched Whisper + pyannote offline
+              <em className="lx-chip-tag">TinyASR · WASM 880 KB</em>
+              7–9x real-time on browser CPU, zero upload
             </span>
           </div>
 
           <div
+            ref={(el) => {
+              chipRefs.current[2] = el;
+            }}
             className="lx-chip lx-c3"
             aria-hidden="true"
-            style={{
-              transform: `translate3d(${(pointerShift.x * 0.6).toFixed(1)}px, ${(pointerShift.y * 0.9).toFixed(1)}px, 0)`,
-            }}
           >
             <span>
-              <em className="lx-chip-tag">Customer · 00:54</em>
-              “Breakdown aur GST invoice mail kar dijiye.”
+              <em className="lx-chip-tag">CUDA · Whisper large-v3</em>
+              3.5x GPU speedup with pyannote diarization
             </span>
           </div>
 
           <div
+            ref={(el) => {
+              chipRefs.current[3] = el;
+            }}
             className="lx-chip lx-c4"
             aria-hidden="true"
-            style={{
-              transform: `translate3d(${(pointerShift.x * -0.7).toFixed(1)}px, ${(pointerShift.y * 0.7).toFixed(1)}px, 0)`,
-            }}
           >
             <span>
-              <em className="lx-chip-tag">Dual Script</em>
-              Devanagari + Roman · SRT / TXT / JSON
+              <em className="lx-chip-tag">IndexedDB + SQLite</em>
+              Devanagari &amp; Roman · SRT / TXT / JSON / MD
             </span>
           </div>
 
           <div className="lx-hero-copy">
             <h1 className="lx-hero-lead">
               <VariableProximity label="Hear every word," />
-              <span className="cf-sr-only"> transcribe every speaker offline.</span>
+              <span className="cf-sr-only"> transcribe every speaker offline on your device.</span>
             </h1>
 
             <div className="lx-techtext">
-              <span className="lx-display-word">on your GPU.</span>
+              <span className="lx-display-word">on your device.</span>
             </div>
 
             <p>
               <DecryptedText
-                text="Local Hindi, English & Hinglish speech-to-text with speaker diarization, dual-script toggling and instant speaker renaming — zero cloud runtime cost."
+                text="Hybrid Hindi, English & Hinglish transcription: instant in-browser TinyASR WebAssembly with zero upload, or local CUDA Whisper large-v3 + pyannote speaker diarization."
                 durationMs={750}
               />
             </p>
@@ -318,6 +638,11 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
                 <span>Watch Film (1:08)</span>
               </a>
             </div>
+
+            <div className="lx-engine-pill" aria-live="polite">
+              <span className="lx-engine-dot" aria-hidden="true" />
+              <span>{engineLabel}</span>
+            </div>
           </div>
         </section>
 
@@ -327,7 +652,7 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
           ref={lmRef}
           className="lm is-live"
           data-active={activeStage}
-          aria-label="Four-stage offline transcription pipeline"
+          aria-label="Four-stage hybrid transcription pipeline"
           style={
             {
               "--mood": currentStage.mood,
@@ -472,25 +797,25 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
                 <span className="rr-blob is-coral" aria-hidden="true" />
                 <GlassSpotlightCard className="rr-card">
                   <div className="lx-overall">
-                    <b>3.5x</b>
-                    <span>Batched GPU throughput on RTX 3050 6 GB</span>
+                    <b>0B</b>
+                    <span>Audio bytes ever uploaded to any cloud server</span>
                   </div>
                   <div className="lx-scorecard">
                     <ul>
                       <li>
-                        <span>ASR Engine</span>
-                        <i><em className="is-pass" style={{ width: "92%" }} /></i>
+                        <span>Browser WASM</span>
+                        <i><em className="is-pass" style={{ width: "90%" }} /></i>
+                        <strong>TinyASR</strong>
+                      </li>
+                      <li>
+                        <span>Local GPU</span>
+                        <i><em className="is-pass" style={{ width: "94%" }} /></i>
                         <strong>large-v3</strong>
                       </li>
                       <li>
-                        <span>Diarization</span>
-                        <i><em className="is-pass" style={{ width: "88%" }} /></i>
-                        <strong>pyannote</strong>
-                      </li>
-                      <li>
-                        <span>Dual Script</span>
+                        <span>Offline Store</span>
                         <i><em className="is-pass" style={{ width: "100%" }} /></i>
-                        <strong>Deva + Roman</strong>
+                        <strong>IDB · SQL</strong>
                       </li>
                       <li>
                         <span>Cloud Cost</span>
@@ -499,7 +824,7 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
                       </li>
                     </ul>
                     <p className="lx-note">
-                      Measured on local 15.9 min audio (`batch_size=4`, `int8_float16`) with zero out-of-memory faults.
+                      TinyASR runs 7–9x real-time on browser CPU via WebAssembly; local RTX GPU hits 3.5x with batched Whisper + pyannote diarization.
                     </p>
                   </div>
                 </GlassSpotlightCard>
@@ -510,7 +835,7 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
 
         {/* ── Sticky Stacked Capability Cards ──────────────────────────── */}
         <section id="workflow" className="lx-section td">
-          <h2>Built for private calls and clean exports.</h2>
+          <h2>Built for browser tabs and GPU workstations.</h2>
 
           <ol>
             <li className="td-card is-ink">
@@ -518,7 +843,7 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
                 <div>
                   <h3>Rename speakers once</h3>
                   <p>
-                    Swap generic labels like Speaker 1 and Speaker 2 for real roles — SalesPerson, Customer, Interviewer — right inside the workspace or CLI.
+                    Swap generic labels like Speaker 1 and Speaker 2 for real roles — SalesPerson, Customer, Interviewer — persisted in IndexedDB or SQLite.
                   </p>
                 </div>
                 <div className="td-demo">
@@ -549,9 +874,9 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
             <li className="td-card is-blue">
               <article>
                 <div>
-                  <h3>Sized for 6 GB GPUs</h3>
+                  <h3>WASM on web, CUDA on desktop</h3>
                   <p>
-                    Sequential ASR + diarization releases CUDA memory between stages so hour-long recordings run cleanly on single-laptop GPUs.
+                    Transcribe directly inside this browser tab with TinyASR WebAssembly &amp; Silero VAD, or switch seamlessly to local 6 GB CUDA Whisper large-v3.
                   </p>
                 </div>
                 <div className="td-demo">
@@ -573,7 +898,7 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
                           strokeDashoffset="42"
                         />
                       </svg>
-                      <b>6GB</b>
+                      <b>WASM</b>
                     </div>
                   </div>
                 </div>
@@ -583,18 +908,18 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
             <li className="td-card is-coral">
               <article>
                 <div>
-                  <h3>Private down to localhost</h3>
+                  <h3>Private in IndexedDB &amp; localhost</h3>
                   <p>
-                    Audio, WAL SQLite state, fonts and cached models live on your PC at 127.0.0.1 — with one-click Windows System Tray `.exe` launch.
+                    Cached weights, waveforms and transcripts live strictly on your machine — inside browser IndexedDB on web or 127.0.0.1 SQLite with the Windows `.exe`.
                   </p>
                 </div>
                 <div className="td-demo">
                   <div className="td-flag">
-                    <strong>127.0.0.1</strong>
-                    <p>“Zero bytes of customer audio ever leave your machine.”</p>
+                    <strong>On-Device</strong>
+                    <p>“Zero bytes of audio ever leave your browser or PC.”</p>
                     <ul>
-                      <li>Offline Fonts</li>
-                      <li>WAL SQLite</li>
+                      <li>IndexedDB</li>
+                      <li>CacheStorage</li>
                       <li>SRT · TXT · JSON · MD</li>
                     </ul>
                   </div>
@@ -630,11 +955,11 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
               <span>
                 {health
                   ? health.mode === "browser"
-                    ? "On-Device Browser WASM (TinyASR) · Zero server upload"
+                    ? "On-Device Browser WASM (TinyASR + IndexedDB) · Zero upload"
                     : workerReady
                       ? health.gpu.available
-                        ? `GPU Ready (${health.gpu.device_name || "CUDA"}) · Local Offline`
-                        : "CPU Ready · Local Offline"
+                        ? `GPU Ready (${health.gpu.device_name || "CUDA"}) · Hybrid WASM`
+                        : "CPU Ready · Hybrid WASM"
                       : health.status === "setup_required"
                         ? "Workspace open · Check local setup"
                         : "Workspace open · Start worker via start.ps1 or .exe"
@@ -653,14 +978,14 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
           </div>
 
           <p className="cf2-note">
-            Drop an audio clip to inspect speaker-labeled transcripts &amp; export in seconds.
+            Drop an audio clip to transcribe locally in your browser or on GPU &amp; export in seconds.
           </p>
         </section>
       </main>
 
       <footer className="lx-foot">
         <span>© 2026 LOQI Transcribe</span>
-        <span>Local Hindi, English &amp; Hinglish transcription · Built with Whisper &amp; pyannote</span>
+        <span>Hybrid Hindi, English &amp; Hinglish transcription · TinyASR WASM &amp; Whisper + pyannote</span>
       </footer>
     </div>
   );
