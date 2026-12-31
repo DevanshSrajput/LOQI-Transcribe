@@ -60,7 +60,17 @@
 
 ## How to Run
 
-### Option 1: Single Command (Recommended)
+### Option 1: Windows Desktop Launcher (`.exe`, Recommended)
+
+Double-click **`LOQI-Transcribe.exe`** (or its Desktop shortcut **`LOQI-Transcribe`**). It starts the worker and server silently in the system tray, opens **http://127.0.0.1:8000** automatically, writes logs to `data\logs\`, and cleans up all child processes when you click **Quit LOQI Transcribe** in the tray menu.
+
+To build or refresh the launcher and Desktop shortcut at any time (uses Windows' built-in `.NET` compiler—no extra tools required):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\build-exe.ps1 -CreateDesktopShortcut
+```
+
+### Option 2: Single Command (PowerShell)
 
 Launch the API, built web UI, and background worker together:
 
@@ -73,7 +83,7 @@ Then open **http://127.0.0.1:8000** in your browser:
 2. Choose language (`Auto`, `Hindi`, `English`, `Hinglish`), optional speaker bounds, and optional speaker names/presets (e.g. `SalesPerson, Customer`), then click **Start**.
 3. Wait for progress to finish, then click **Rename Speakers**, edit lines inline, toggle **Mixed / Roman**, play audio, or **Export** (`TXT`, `SRT`, `JSON`, `Markdown`).
 
-### Option 2: Development Mode (Hot Reload)
+### Option 3: Development Mode (Hot Reload)
 
 Run the worker, FastAPI server, and Vite frontend in three separate terminals:
 
@@ -88,7 +98,7 @@ Run the worker, FastAPI server, and Vite frontend in three separate terminals:
 cd frontend; npm run dev
 ```
 
-### Option 3: Command Line (No Web UI)
+### Option 4: Command Line (No Web UI)
 
 Transcribe a recording directly from the terminal with optional speaker names:
 
@@ -135,7 +145,7 @@ See [BENCHMARK.md](./BENCHMARK.md) for the multi-model Hinglish benchmark harnes
 │   └── tests/       # unit + integration tests (44 passing)
 ├── frontend/        # React + TypeScript + Schibsted Grotesk + Noto Sans Devanagari + wavesurfer.js
 ├── bench/           # 5-model WER / DER / timing benchmark suite
-├── scripts/         # setup_models.py, start.ps1, audit-env.ps1
+├── scripts/         # setup_models.py, start.ps1, build-exe.ps1, launcher/, audit-env.ps1
 ├── docs/assets/     # LOQI-themed logo, banner & architecture SVGs
 ├── standards/       # SOLID OS, WCAG 2.2 AA, security & readiness gates
 ├── agents/          # Specialized agent charters & orchestration docs
@@ -147,7 +157,7 @@ See [BENCHMARK.md](./BENCHMARK.md) for the multi-model Hinglish benchmark harnes
 ## Verification
 
 ```powershell
-.\.venv\Scripts\python.exe -m ruff check backend bench scripts\setup_models.py
+.\.venv\Scripts\python.exe -m ruff check backend bench scripts\setup_models.py scripts\launcher\make_icon.py
 .\.venv\Scripts\python.exe -m pytest -v
 cd frontend; npm run typecheck; npm run build; cd ..
 ```
