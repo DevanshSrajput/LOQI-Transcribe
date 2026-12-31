@@ -41,6 +41,7 @@ __pycache__/
 node_modules/
 dist/
 
-# OS & Editor
+# Build & OS
+*.exe
 .DS_Store
 Thumbs.db
