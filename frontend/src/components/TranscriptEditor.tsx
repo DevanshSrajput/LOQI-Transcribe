@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ApiClientError,
-  getAudioUrl,
-  getExportUrl,
+  downloadExport,
   getTranscript,
   mergeSpeaker,
   patchSegment,
   patchSpeaker,
+  resolveAudioUrl,
 } from "../api";
 import type { RecordingItem, ScriptMode, Segment, Speaker } from "../types";
 import { formatDuration, speakerBadgeClass } from "../utils/format";
@@ -43,6 +43,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 export function TranscriptEditor({ recording, onBack }: TranscriptEditorProps) {
   const [speakers, setSpeakers] = useState<Speaker[]>([]);
+  const [audioUrl, setAudioUrl] = useState<string>("");
   const [segments, setSegments] = useState<Segment[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -90,6 +91,23 @@ export function TranscriptEditor({ recording, onBack }: TranscriptEditorProps) {
   useEffect(() => {
     void loadTranscript();
   }, [loadTranscript]);
+
+  useEffect(() => {
+    let active = true;
+    let revokeTarget: string | null = null;
+    void resolveAudioUrl(recording.id).then((res) => {
+      if (!active) {
+        if (res.revoke && res.url) URL.revokeObjectURL(res.url);
+        return;
+      }
+      revokeTarget = res.revoke ? res.url : null;
+      setAudioUrl(res.url);
+    });
+    return () => {
+      active = false;
+      if (revokeTarget) URL.revokeObjectURL(revokeTarget);
+    };
+  }, [recording.id]);
 
   useEffect(() => {
     if (!exportOpen && !speakerMenuSegId) return;
@@ -318,16 +336,18 @@ export function TranscriptEditor({ recording, onBack }: TranscriptEditorProps) {
                   className="absolute right-0 z-30 mt-1.5 w-44 rounded-2xl border border-[var(--card-border)] bg-[var(--bg-surface-elevated)] py-1.5 shadow-xl"
                 >
                   {(["txt", "srt", "json", "md"] as const).map((fmt) => (
-                    <a
+                    <button
                       key={fmt}
+                      type="button"
                       role="menuitem"
-                      href={getExportUrl(recording.id, fmt, script)}
-                      download
-                      onClick={() => setExportOpen(false)}
-                      className="block px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
+                      onClick={() => {
+                        setExportOpen(false);
+                        void downloadExport(recording.id, fmt, script);
+                      }}
+                      className="block w-full px-4 py-2 text-left text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
                     >
                       {fmt.toUpperCase()} ({script})
-                    </a>
+                    </button>
                   ))}
                 </div>
               )}
@@ -747,7 +767,7 @@ export function TranscriptEditor({ recording, onBack }: TranscriptEditorProps) {
 
       <WaveformPlayer
         ref={playerRef}
-        audioUrl={getAudioUrl(recording.id)}
+        audioUrl={audioUrl}
         durationMs={recording.duration_ms}
         onTimeUpdate={setCurrentMs}
         onPlayingChange={setIsPlaying}

@@ -72,7 +72,7 @@ export function App() {
     if (recording.job.status !== "queued" && recording.job.status !== "running") return;
     const timer = window.setInterval(() => {
       void refreshDetail();
-    }, 2000);
+    }, routeId.startsWith("loc_") ? 600 : 2000);
     return () => window.clearInterval(timer);
   }, [routeId, recording?.job, refreshDetail]);
 

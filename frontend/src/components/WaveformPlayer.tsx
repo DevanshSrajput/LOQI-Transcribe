@@ -27,7 +27,7 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, WaveformPlayerPro
     const [ready, setReady] = useState(false);
 
     useEffect(() => {
-      if (!containerRef.current) return;
+      if (!containerRef.current || !audioUrl) return;
       const ws = WaveSurfer.create({
         container: containerRef.current,
         url: audioUrl,

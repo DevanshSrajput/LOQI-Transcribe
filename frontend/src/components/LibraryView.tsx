@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { deleteRecording, fetchHealth, getExportUrl, listRecordings } from "../api";
+import {
+  deleteRecording,
+  downloadExport,
+  fetchHealth,
+  getPreferredEngineMode,
+  listRecordings,
+  setPreferredEngineMode,
+  type ActiveEngineMode,
+} from "../api";
 import type { ExportFormat, HealthResponse, RecordingItem } from "../types";
 import { formatDate, formatDuration, formatJobStatus } from "../utils/format";
 import {
@@ -33,7 +41,7 @@ export function LibraryView({
   initialUploadOpen = false,
 }: LibraryViewProps) {
   const [recordings, setRecordings] = useState<RecordingItem[]>([]);
-  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [health, setHealth] = useState<(HealthResponse & { mode?: ActiveEngineMode; backend_reachable?: boolean }) | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [uploadOpen, setUploadOpen] = useState(initialUploadOpen);
@@ -121,6 +129,7 @@ export function LibraryView({
     }
   }
 
+  const isBrowserMode = health?.mode === "browser";
   const workerOnline =
     health?.worker_heartbeat_age_s !== null &&
     health?.worker_heartbeat_age_s !== undefined &&
@@ -182,30 +191,52 @@ export function LibraryView({
                 {health && (
                   <span
                     className={`cf-badge ${
-                      health.status === "ok" && workerOnline ? "cf-badge-teal" : "cf-badge-amber"
+                      isBrowserMode
+                        ? "cf-badge-coral"
+                        : health.status === "ok" && workerOnline
+                          ? "cf-badge-teal"
+                          : "cf-badge-amber"
                     }`}
                   >
                     <span
                       aria-hidden="true"
                       className="h-1.5 w-1.5 rounded-full bg-current"
                     />
-                    {health.status !== "ok"
-                      ? "Setup needed"
-                      : workerOnline
-                        ? health.gpu.available
-                          ? "GPU Ready · Offline"
-                          : "CPU Ready · Offline"
-                        : "Worker offline"}
+                    {isBrowserMode
+                      ? "On-Device WASM · TinyASR"
+                      : health.status !== "ok"
+                        ? "Setup needed"
+                        : workerOnline
+                          ? health.gpu.available
+                            ? "GPU Ready · Offline"
+                            : "CPU Ready · Offline"
+                          : "Worker offline"}
                   </span>
                 )}
               </div>
               <p className="text-xs font-medium text-[var(--text-muted)]">
-                Local Hindi, English &amp; Hinglish workspace
+                {isBrowserMode
+                  ? "Running locally in your browser · ~32 MB cached per language · zero server upload"
+                  : "Local Hindi, English & Hinglish workspace"}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
+            {health?.backend_reachable && (
+              <button
+                type="button"
+                onClick={() => {
+                  const next = getPreferredEngineMode() === "browser" ? "auto" : "browser";
+                  setPreferredEngineMode(next);
+                  void refresh();
+                }}
+                className="cf-btn cf-btn-ghost cf-btn-sm"
+                title="Switch between local GPU backend and on-device Browser WASM"
+              >
+                {isBrowserMode ? "Use GPU Backend" : "Use Browser WASM"}
+              </button>
+            )}
             {onHome && (
               <button
                 type="button"
@@ -469,30 +500,34 @@ export function LibraryView({
                                   >
                                     {(["txt", "srt", "json", "md"] as ExportFormat[]).map(
                                       (fmt) => (
-                                        <a
+                                        <button
                                           key={fmt}
+                                          type="button"
                                           role="menuitem"
-                                          href={getExportUrl(rec.id, fmt, "mixed")}
-                                          download
-                                          onClick={() => setOpenExportId(null)}
-                                          className="block px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
+                                          onClick={() => {
+                                            setOpenExportId(null);
+                                            void downloadExport(rec.id, fmt, "mixed");
+                                          }}
+                                          className="block w-full px-4 py-2 text-left text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
                                         >
                                           {fmt.toUpperCase()} (Mixed)
-                                        </a>
+                                        </button>
                                       ),
                                     )}
                                     <div className="my-1 border-t border-[var(--border-default)]" />
                                     {(["txt", "srt"] as ExportFormat[]).map((fmt) => (
-                                      <a
+                                      <button
                                         key={`roman-${fmt}`}
+                                        type="button"
                                         role="menuitem"
-                                        href={getExportUrl(rec.id, fmt, "roman")}
-                                        download
-                                        onClick={() => setOpenExportId(null)}
-                                        className="block px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
+                                        onClick={() => {
+                                          setOpenExportId(null);
+                                          void downloadExport(rec.id, fmt, "roman");
+                                        }}
+                                        className="block w-full px-4 py-2 text-left text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
                                       >
                                         {fmt.toUpperCase()} (Roman)
-                                      </a>
+                                      </button>
                                     ))}
                                   </div>
                                 )}

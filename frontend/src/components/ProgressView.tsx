@@ -18,14 +18,23 @@ const STEPS: { key: JobStage; label: string }[] = [
   { key: "merge", label: "Assembling transcript" },
 ];
 
+const WASM_STEPS: { key: JobStage; label: string }[] = [
+  { key: "prepare", label: "Caching TinyASR model & decoding audio" },
+  { key: "transcribe", label: "Transcribing on-device (TinyASR WASM)" },
+  { key: "merge", label: "Saving transcript to device storage" },
+];
+
 export function ProgressView({ recording, onBack, onChanged }: ProgressViewProps) {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const job = recording.job;
 
-  const activeIndex = job?.stage ? STEPS.findIndex((s) => s.key === job.stage) : -1;
+  const isWasm = Boolean(job?.asr_model?.startsWith("tinyasr"));
+  const steps = isWasm ? WASM_STEPS : STEPS;
+  const activeIndex = job?.stage ? steps.findIndex((s) => s.key === job.stage) : -1;
+  const activePct = job?.progress !== null && job?.progress !== undefined ? Math.round(job.progress * 100) : null;
   const transcribePct =
-    job?.stage === "transcribe" && job.progress !== null ? Math.round(job.progress * 100) : null;
+    job?.stage === "transcribe" || (isWasm && job?.stage === "prepare") ? activePct : null;
 
   async function handleCancel() {
     setBusy(true);
@@ -98,12 +107,12 @@ export function ProgressView({ recording, onBack, onChanged }: ProgressViewProps
           )}
 
           <ol className="space-y-3">
-            {STEPS.map((step, idx) => {
+            {steps.map((step, idx) => {
               const isDone =
                 job?.status === "done" || (activeIndex > idx && job?.status === "running");
               const isCurrent = activeIndex === idx && job?.status === "running";
               const pct =
-                isCurrent && step.key === "transcribe" && transcribePct !== null
+                isCurrent && (step.key === "transcribe" || (isWasm && step.key === "prepare")) && transcribePct !== null
                   ? ` · ${transcribePct}%`
                   : "";
               return (

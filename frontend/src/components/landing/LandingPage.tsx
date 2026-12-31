@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { fetchHealth } from "../../api";
+import { fetchHealth, type ActiveEngineMode } from "../../api";
 import type { HealthResponse } from "../../types";
 import { ThemeToggle } from "../ThemeToggle";
 import { UploadIcon } from "../Icons";
@@ -102,7 +102,7 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
   const [stageProgress, setStageProgress] = useState(0);
   const [playedBar, setPlayedBar] = useState(25);
   const [presetMode, setPresetMode] = useState<"sales" | "support">("sales");
-  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [health, setHealth] = useState<(HealthResponse & { mode?: ActiveEngineMode }) | null>(null);
   const [pointerShift, setPointerShift] = useState({ x: 0, y: 0 });
   const lmRef = useRef<HTMLElement>(null);
 
@@ -629,14 +629,16 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
               <b>LOQI Transcribe Workspace</b>
               <span>
                 {health
-                  ? workerReady
-                    ? health.gpu.available
-                      ? `GPU Ready (${health.gpu.device_name || "CUDA"}) · Local Offline`
-                      : "CPU Ready · Local Offline"
-                    : health.status === "setup_required"
-                      ? "Workspace open · Check local setup"
-                      : "Workspace open · Start worker via start.ps1 or .exe"
-                  : "Local GPU & Speaker Diarization Workspace"}
+                  ? health.mode === "browser"
+                    ? "On-Device Browser WASM (TinyASR) · Zero server upload"
+                    : workerReady
+                      ? health.gpu.available
+                        ? `GPU Ready (${health.gpu.device_name || "CUDA"}) · Local Offline`
+                        : "CPU Ready · Local Offline"
+                      : health.status === "setup_required"
+                        ? "Workspace open · Check local setup"
+                        : "Workspace open · Start worker via start.ps1 or .exe"
+                  : "Local GPU & Browser WASM Workspace"}
               </span>
             </p>
             <Magnet className="cf2-magnet">
