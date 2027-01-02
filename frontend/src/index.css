@@ -2256,3 +2256,315 @@
     transform: none;
   }
 }
+
+/* ==========================================================================
+   GitHub Star pill, Script Toggle, Open-Source GPU Section & Drop Overlay
+   ========================================================================== */
+
+.lx-gh-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 180ms var(--ease-out), border-color 180ms ease, background-color 180ms ease;
+}
+
+.lx-gh-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-coral);
+  background: var(--tint-coral);
+}
+
+.lx-gh-pill-count {
+  padding-left: 6px;
+  border-left: 1px solid var(--border-default);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.lx-script-bar {
+  align-self: flex-start;
+  max-width: none !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.gh-band {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 88px 24px 56px;
+}
+
+.gh-band-head {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 36px;
+}
+
+.gh-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--tint-coral);
+  color: var(--accent-coral);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: 16px;
+}
+
+.gh-band-head h2 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.gh-band-head p {
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.gh-card {
+  border-radius: 26px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow-hover);
+  padding: clamp(24px, 4vw, 40px);
+}
+
+.gh-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 44px);
+  align-items: center;
+}
+
+.gh-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gh-compare > div {
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-inset);
+}
+
+.gh-compare > div.is-pro {
+  border-color: color-mix(in srgb, var(--accent-coral) 38%, transparent);
+  background: var(--tint-coral);
+}
+
+.gh-tier {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.gh-compare > div.is-pro .gh-tier {
+  color: var(--accent-coral);
+}
+
+.gh-compare strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.gh-compare p {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.gh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.gh-star-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gh-star-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg-inset);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gh-clone-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 9px 10px 9px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-inset);
+}
+
+.gh-clone-row code {
+  font-size: 12px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gh-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.gh-copy-btn:hover {
+  border-color: var(--accent-coral);
+  background: var(--tint-coral);
+}
+
+.gh-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.gh-steps li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.gh-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--tint-teal);
+  color: var(--accent-teal);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.gh-steps strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.gh-steps p {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.lib-gh-pill {
+  gap: 6px;
+}
+
+.lib-gh-count {
+  padding-left: 6px;
+  border-left: 1px solid var(--border-default);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.lib-oss-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--accent-coral) 28%, transparent);
+  background: var(--tint-coral);
+}
+
+.lib-drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--bg-app) 76%, transparent);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.lib-drop-card {
+  width: min(440px, 100%);
+  padding: 40px 28px;
+  border-radius: 24px;
+  border: 2px dashed var(--accent-coral);
+  background: var(--card-bg);
+  text-align: center;
+  box-shadow: var(--shadow-coral);
+}
+
+@media (max-width: 860px) {
+  .gh-card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .lx-gh-pill-label,
+  .lx-gh-pill-count {
+    display: none;
+  }
+  .lx-gh-pill {
+    padding: 0 10px;
+  }
+  .gh-compare {
+    grid-template-columns: 1fr;
+  }
+}
