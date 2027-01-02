@@ -5,7 +5,14 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { fetchHealth, type ActiveEngineMode } from "../../api";
 import type { HealthResponse } from "../../types";
 import { ThemeToggle } from "../ThemeToggle";
-import { UploadIcon } from "../Icons";
+import { CheckIcon, CopyIcon, DownloadIcon, GitHubIcon, StarIcon, UploadIcon } from "../Icons";
+import {
+  GITHUB_CLONE_CMD,
+  GITHUB_REPO_URL,
+  GITHUB_ZIP_URL,
+  formatStarCount,
+  useGitHubStars,
+} from "../../utils/github";
 import {
   DecryptedText,
   DotField,
@@ -109,7 +116,18 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
   const [isScrolled, setIsScrolled] = useState(false);
   const [playedBar, setPlayedBar] = useState(25);
   const [presetMode, setPresetMode] = useState<"sales" | "support">("sales");
+  const [scriptMode, setScriptMode] = useState<"mixed" | "roman">("mixed");
+  const [copiedClone, setCopiedClone] = useState(false);
   const [health, setHealth] = useState<(HealthResponse & { mode?: ActiveEngineMode }) | null>(null);
+  const stars = useGitHubStars();
+  const starLabel = formatStarCount(stars);
+
+  function handleCopyClone() {
+    navigator.clipboard?.writeText(GITHUB_CLONE_CMD).then(() => {
+      setCopiedClone(true);
+      window.setTimeout(() => setCopiedClone(false), 1800);
+    }).catch(() => {});
+  }
 
   const rootRef = useRef<HTMLDivElement>(null);
   const lmRef = useRef<HTMLElement>(null);
@@ -260,6 +278,7 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
       bindSectionNav("pipeline", "pipeline");
       bindSectionNav("transcript", "transcript");
       bindSectionNav("workflow", "workflow");
+      bindSectionNav("open-source", "open-source");
 
       // Interactive Waveform & Scorecard reveals
       gsap.from("#transcript h2", {
@@ -355,6 +374,17 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
         scrollTrigger: { trigger: ".td-score", start: "top 88%", once: true },
       });
 
+      // Open Source / Local GPU section reveal
+      gsap.from([".gh-band-head", ".gh-card"], {
+        opacity: 0,
+        y: 22,
+        duration: 0.54,
+        stagger: 0.1,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: { trigger: "#open-source", start: "top 84%", once: true },
+      });
+
       // Final CTA concentric waves & card reveal
       gsap.to(".cf2-waves svg", {
         rotation: 28,
@@ -390,6 +420,7 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
       bindSectionNav("pipeline", "pipeline");
       bindSectionNav("transcript", "transcript");
       bindSectionNav("workflow", "workflow");
+      bindSectionNav("open-source", "open-source");
     });
 
     const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 120);
@@ -518,8 +549,31 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
           >
             Hybrid
           </a>
+          <a
+            href="#open-source"
+            className={activeNav === "open-source" ? "is-active" : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection("#open-source", 76);
+            }}
+          >
+            Local GPU
+          </a>
           <a href="/intro-video.html" target="_blank" rel="noopener noreferrer">
             Film
+          </a>
+
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="lx-gh-pill"
+            aria-label="Star LOQI Transcribe on GitHub"
+            title="View source & star on GitHub"
+          >
+            <GitHubIcon className="h-4 w-4" />
+            <span className="lx-gh-pill-label">Star</span>
+            {starLabel && <span className="lx-gh-pill-count">{starLabel}</span>}
           </a>
 
           <ThemeToggle compact className="lx-theme" />
@@ -778,13 +832,43 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
 
             <div className="lx-report-grid">
               <ul className="lx-transcript">
+                <li className="lx-script-bar">
+                  <div className="cf-seg" role="group" aria-label="Preview transcript script">
+                    <button
+                      type="button"
+                      aria-pressed={scriptMode === "mixed"}
+                      onClick={() => setScriptMode("mixed")}
+                      className={`cf-seg-item ${scriptMode === "mixed" ? "active" : ""}`}
+                    >
+                      Mixed (Devanagari)
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={scriptMode === "roman"}
+                      onClick={() => setScriptMode("roman")}
+                      className={`cf-seg-item ${scriptMode === "roman" ? "active" : ""}`}
+                    >
+                      Roman Hinglish
+                    </button>
+                  </div>
+                </li>
                 <li>
                   <span>Customer · 00:41</span>
-                  Total on-road kitna padega agar hum 12 months EMI lete hain?
+                  {scriptMode === "mixed"
+                    ? "Total on-road कितना पड़ेगा अगर हम 12 months EMI लेते हैं?"
+                    : "Total on-road kitna padega agar hum 12 months EMI lete hain?"}
                 </li>
                 <li className="is-you">
                   <span>SalesPerson · 00:48</span>
-                  Sir aapko <mark>12 months zero-cost EMI plan</mark> mil jayega — zero processing fee ke saath.
+                  {scriptMode === "mixed" ? (
+                    <>
+                      सर आपको <mark>12 months zero-cost EMI plan</mark> मिल जाएगा — zero processing fee के साथ।
+                    </>
+                  ) : (
+                    <>
+                      Sir aapko <mark>12 months zero-cost EMI plan</mark> mil jayega — zero processing fee ke saath.
+                    </>
+                  )}
                 </li>
                 <li className="is-coach">
                   Word-level timestamps lock audio seek to exact Hinglish phrases. Renaming{" "}
@@ -929,6 +1013,98 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
           </ol>
         </section>
 
+        {/* ── Open Source / Local GPU Edition ──────────────────────────── */}
+        <section id="open-source" className="lx-section gh-band" aria-labelledby="open-source-heading">
+          <div className="gh-band-head">
+            <span className="gh-eyebrow">
+              <GitHubIcon className="h-3.5 w-3.5" />
+              Open Source · MIT Licensed
+            </span>
+            <h2 id="open-source-heading">Run the full GPU edition on your own PC.</h2>
+            <p>
+              Try right here in your browser — or download the code from GitHub for Whisper large-v3 + pyannote speaker diarization on your NVIDIA GPU. If LOQI helps you, please give the repo a ⭐ star!
+            </p>
+          </div>
+
+          <GlassSpotlightCard className="gh-card">
+            <div className="gh-card-grid">
+              <div className="gh-card-copy">
+                <div className="gh-compare">
+                  <div>
+                    <span className="gh-tier">Web Tab</span>
+                    <strong>Browser WASM</strong>
+                    <p>Zero install, runs on CPU, ideal for quick clips.</p>
+                  </div>
+                  <div className="is-pro">
+                    <span className="gh-tier">Local Download</span>
+                    <strong>NVIDIA GPU Edition</strong>
+                    <p>3.5x–10x faster, speaker diarization, 6 GB VRAM friendly.</p>
+                  </div>
+                </div>
+
+                <div className="gh-actions">
+                  <a
+                    href={GITHUB_ZIP_URL}
+                    className="cf-btn cf-btn-primary"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <DownloadIcon className="h-4 w-4" />
+                    <span>Download Code (.zip)</span>
+                  </a>
+                  <a
+                    href={GITHUB_REPO_URL}
+                    className="cf-btn cf-btn-secondary gh-star-btn"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <StarIcon className="h-4 w-4 text-[var(--accent-amber)]" filled />
+                    <span>Star on GitHub</span>
+                    {starLabel && <span className="gh-star-count">{starLabel}</span>}
+                  </a>
+                </div>
+
+                <div className="gh-clone-row">
+                  <code>{GITHUB_CLONE_CMD}</code>
+                  <button
+                    type="button"
+                    onClick={handleCopyClone}
+                    className="gh-copy-btn"
+                    aria-label="Copy git clone command"
+                  >
+                    {copiedClone ? <CheckIcon className="h-3.5 w-3.5 text-[var(--accent-teal)]" /> : <CopyIcon className="h-3.5 w-3.5" />}
+                    <span>{copiedClone ? "Copied" : "Copy"}</span>
+                  </button>
+                </div>
+              </div>
+
+              <ol className="gh-steps" aria-label="Beginner 3-step local GPU setup">
+                <li>
+                  <span className="gh-step-num">1</span>
+                  <div>
+                    <strong>Download &amp; unzip</strong>
+                    <p>Click <em>Download Code (.zip)</em> above and extract it anywhere on Windows.</p>
+                  </div>
+                </li>
+                <li>
+                  <span className="gh-step-num">2</span>
+                  <div>
+                    <strong>Run the beginner README steps</strong>
+                    <p>Copy-paste 3 short PowerShell commands to install Python, UI, and models once.</p>
+                  </div>
+                </li>
+                <li>
+                  <span className="gh-step-num">3</span>
+                  <div>
+                    <strong>Double-click LOQI-Transcribe.exe</strong>
+                    <p>Starts silently in your tray and unlocks full offline GPU transcription forever.</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </GlassSpotlightCard>
+        </section>
+
         {/* ── Magnetic Final CTA ───────────────────────────────────────── */}
         <section className="cf2">
           <div className="cf2-waves" aria-hidden="true">
@@ -984,8 +1160,16 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
       </main>
 
       <footer className="lx-foot">
-        <span>© 2026 LOQI Transcribe</span>
-        <span>Hybrid Hindi, English &amp; Hinglish transcription · TinyASR WASM &amp; Whisper + pyannote</span>
+        <span>© 2026 LOQI Transcribe · MIT Open Source</span>
+        <span className="flex flex-wrap items-center gap-4">
+          <a href={GITHUB_ZIP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--text-primary)] underline-offset-4 hover:underline">
+            Download Code
+          </a>
+          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] underline-offset-4 hover:underline">
+            <GitHubIcon className="h-3.5 w-3.5" />
+            <span>Star on GitHub{starLabel ? ` (${starLabel})` : ""}</span>
+          </a>
+        </span>
       </footer>
     </div>
   );
