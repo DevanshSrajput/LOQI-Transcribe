@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
 import {
   deleteRecording,
   downloadExport,
@@ -11,9 +12,17 @@ import {
 import type { ExportFormat, HealthResponse, RecordingItem } from "../types";
 import { formatDate, formatDuration, formatJobStatus } from "../utils/format";
 import {
+  GITHUB_REPO_URL,
+  GITHUB_ZIP_URL,
+  formatStarCount,
+  useGitHubStars,
+} from "../utils/github";
+import {
   ChevronDownIcon,
   DownloadIcon,
+  GitHubIcon,
   SearchIcon,
+  StarIcon,
   TrashIcon,
   UploadIcon,
 } from "./Icons";
@@ -53,6 +62,25 @@ export function LibraryView({
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [openExportId, setOpenExportId] = useState<string | null>(null);
+  const kpiRef = useRef<HTMLElement>(null);
+  const stars = useGitHubStars();
+  const starLabel = formatStarCount(stars);
+
+  useLayoutEffect(() => {
+    const el = kpiRef.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      gsap.from(".cf-kpi", {
+        opacity: 0,
+        y: 12,
+        duration: 0.42,
+        stagger: 0.06,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+      });
+    }, el);
+    return () => ctx.revert();
+  }, []);
 
   async function refresh() {
     try {
@@ -222,7 +250,7 @@ export function LibraryView({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {health?.backend_reachable && (
               <button
                 type="button"
@@ -237,6 +265,27 @@ export function LibraryView({
                 {isBrowserMode ? "Use GPU Backend" : "Use Browser WASM"}
               </button>
             )}
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cf-btn cf-btn-ghost cf-btn-sm lib-gh-pill"
+              title="Download source code & star LOQI Transcribe on GitHub"
+            >
+              <GitHubIcon className="h-4 w-4" />
+              <span className="hidden sm:inline">Star</span>
+              {starLabel && <span className="lib-gh-count">{starLabel}</span>}
+            </a>
+            <a
+              href={GITHUB_ZIP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cf-btn cf-btn-ghost cf-btn-sm hidden md:inline-flex"
+              title="Download ZIP for local GPU setup"
+            >
+              <DownloadIcon className="h-3.5 w-3.5" />
+              <span>Code</span>
+            </a>
             {onHome && (
               <button
                 type="button"
@@ -264,10 +313,18 @@ export function LibraryView({
 
       <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
         {isDragging && (
-          <div role="status" className="cf-add-card-lg border-[var(--accent-coral)]">
-            <p className="text-sm font-semibold text-[var(--accent-coral)]">
-              Drop your audio or video file anywhere to transcribe locally.
-            </p>
+          <div role="status" className="lib-drop-overlay">
+            <div className="lib-drop-card">
+              <div className="cf-add-card-plus mx-auto">
+                <UploadIcon className="h-6 w-6" />
+              </div>
+              <p className="mt-3 text-base font-semibold text-[var(--text-primary)]">
+                Release to transcribe locally
+              </p>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
+                Zero cloud upload — stays 100% on your device
+              </p>
+            </div>
           </div>
         )}
 
@@ -289,7 +346,7 @@ export function LibraryView({
         )}
 
         {/* Signature LOQI KPI Strip */}
-        <section aria-label="Library overview" className="cf-kpi-grid">
+        <section ref={kpiRef} aria-label="Library overview" className="cf-kpi-grid">
           <div className="cf-kpi cf-kpi-coral">
             <span className="cf-kpi-label">Total Recordings</span>
             <span className="cf-kpi-value">{stats.total}</span>
@@ -351,6 +408,40 @@ export function LibraryView({
           </div>
         )}
 
+        {/* Local GPU & GitHub Callout Bar */}
+        {isBrowserMode && (
+          <div className="lib-oss-banner">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-[var(--text-primary)]">
+                Want 10x faster transcription + speaker diarization?
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                Download the free open-source GPU edition on GitHub — beginner-friendly README included. Please ⭐ star the repo if it helps!
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <a
+                href={GITHUB_ZIP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="cf-btn cf-btn-secondary cf-btn-sm"
+              >
+                <DownloadIcon className="h-3.5 w-3.5" />
+                <span>Download ZIP</span>
+              </a>
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="cf-btn cf-btn-primary cf-btn-sm"
+              >
+                <StarIcon className="h-3.5 w-3.5" filled />
+                <span>Star on GitHub</span>
+              </a>
+            </div>
+          </div>
+        )}
+
         {/* Primary Table / Empty State */}
         {loading ? (
           <div className="cf-card py-12 text-center text-sm text-[var(--text-muted)]">
@@ -377,17 +468,28 @@ export function LibraryView({
               <span>FLAC</span>
               <span>MP4</span>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setDroppedFile(null);
-                setUploadOpen(true);
-              }}
-              className="cf-btn cf-btn-primary mt-1"
-            >
-              <UploadIcon />
-              <span>Choose Audio File</span>
-            </button>
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setDroppedFile(null);
+                  setUploadOpen(true);
+                }}
+                className="cf-btn cf-btn-primary"
+              >
+                <UploadIcon />
+                <span>Choose Audio File</span>
+              </button>
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="cf-btn cf-btn-secondary"
+              >
+                <GitHubIcon className="h-4 w-4" />
+                <span>Get Local GPU Edition</span>
+              </a>
+            </div>
           </div>
         ) : filtered.length === 0 ? (
           <div className="cf-card py-10 text-center">
