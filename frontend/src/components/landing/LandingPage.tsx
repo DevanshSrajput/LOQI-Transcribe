@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import gsap from "gsap";
-import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { fetchHealth, type ActiveEngineMode } from "../../api";
 import type { HealthResponse } from "../../types";
@@ -21,7 +20,7 @@ import {
   VariableProximity,
 } from "./ReactBits";
 
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+gsap.registerPlugin(ScrollTrigger);
 
 interface LandingPageProps {
   onOpenWorkspace: () => void;
@@ -434,20 +433,17 @@ export function LandingPage({ onOpenWorkspace, onOpenUpload }: LandingPageProps)
 
   const scrollToSection = (target: string | number, offsetY = 76) => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      if (typeof target === "number") {
-        window.scrollTo({ top: target });
-      } else {
-        document.querySelector(target)?.scrollIntoView();
-      }
+    const behavior: ScrollBehavior = reduced ? "auto" : "smooth";
+
+    if (typeof target === "number") {
+      window.scrollTo({ top: target, behavior });
       return;
     }
 
-    gsap.to(window, {
-      duration: 0.82,
-      scrollTo: typeof target === "number" ? { y: target, autoKill: true } : { y: target, offsetY, autoKill: true },
-      ease: "power3.inOut",
-    });
+    const el = document.querySelector<HTMLElement>(target);
+    if (!el) return;
+    const top = Math.max(0, window.scrollY + el.getBoundingClientRect().top - offsetY);
+    window.scrollTo({ top, behavior });
   };
 
   const currentStage = STAGES[activeStage] ?? STAGES[0];
